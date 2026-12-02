@@ -1,4 +1,6 @@
 PATTERN = "roygbv"
+LETTER_TO_INDEX = {letter: i for i, letter in enumerate(PATTERN)}
+LEN_PATTERN = len(PATTERN)
 
 
 def get_data(input_file) -> str:
@@ -8,20 +10,19 @@ def get_data(input_file) -> str:
 
 
 def get_dist(from_letter: str, to_letter: str) -> int:
-    from_pos = PATTERN.find(from_letter)
-    to_pos = PATTERN.find(to_letter)
-    res = to_pos - from_pos if to_pos > from_pos else len(PATTERN) - (from_pos - to_pos)
+    from_pos = LETTER_TO_INDEX[from_letter]
+    to_pos = LETTER_TO_INDEX[to_letter]
+    res = LEN_PATTERN if from_pos == to_pos else (to_pos - from_pos) % LEN_PATTERN
     return res
 
 
 def get_answer(program: str) -> int:
     res = 0
-    from_indx = 0
+    from_letter = "r"
     for to_letter in program:
-        from_letter = PATTERN[from_indx]
         dx = get_dist(from_letter, to_letter)
         res += dx
-        from_indx = (from_indx + dx) % len(PATTERN)
+        from_letter = to_letter
     return res
 
 
