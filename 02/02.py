@@ -33,9 +33,8 @@ def program_without(index: int, program: str) -> str:
 def get_answer_2(input_program: str) -> int:
     program = input_program
     rearranged = ""
-    from_letter = "r"
     while program:
-        max_letter = max(program, key=lambda x: get_dist(from_letter, x))
+        max_letter = max(program, key=lambda x: get_dist("r", x))
         max_index = program.find(max_letter)
         program = program_without(max_index, program)
         rearranged += max_letter
