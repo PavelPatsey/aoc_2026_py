@@ -7,26 +7,47 @@ def get_data(input_file) -> str:
     return data
 
 
-def get_dist(from_pos: int, to_letter: str) -> int:
+def get_dist(from_letter: str, to_letter: str) -> int:
+    from_pos = PATTERN.find(from_letter)
     to_pos = PATTERN.find(to_letter)
-    res = to_pos - from_pos if to_pos > from_pos else len(PATTERN) - (from_pos-to_pos)
+    res = to_pos - from_pos if to_pos > from_pos else len(PATTERN) - (from_pos - to_pos)
     return res
 
 
-def get_answer(program):
+def get_answer(program: str):
     res = 0
     from_indx = 0
     for to_letter in program:
-        dx = get_dist(from_indx, to_letter)
+        from_letter = PATTERN[from_indx]
+        dx = get_dist(from_letter, to_letter)
         res += dx
         from_indx = (from_indx + dx) % len(PATTERN)
     return res
+
+
+def get_new_program(index: int, program: str) -> str:
+    new_program = program[:index] + program[index + 1:]
+    return new_program
+
+
+def get_answer_2(input_program: str):
+    program = input_program
+    rearranged = ""
+    start_letter = "r"
+    while program:
+        max_letter = max(program, key=lambda x: get_dist(start_letter, x))
+        max_index = program.find(max_letter)
+        program = get_new_program(max_index, program)
+        rearranged += max_letter
+    a = get_answer(rearranged)
+    return a
 
 
 def main():
     file = "input.txt"
     program = get_data(file)
     print(get_answer(program))
+    print(get_answer_2(program))
 
 
 if __name__ == "__main__":
