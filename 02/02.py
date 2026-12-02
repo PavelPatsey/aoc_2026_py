@@ -14,7 +14,7 @@ def get_dist(from_letter: str, to_letter: str) -> int:
     return res
 
 
-def get_answer(program: str):
+def get_answer(program: str) -> int:
     res = 0
     from_indx = 0
     for to_letter in program:
@@ -25,22 +25,22 @@ def get_answer(program: str):
     return res
 
 
-def get_new_program(index: int, program: str) -> str:
+def program_without(index: int, program: str) -> str:
     new_program = program[:index] + program[index + 1:]
     return new_program
 
 
-def get_answer_2(input_program: str):
+def get_answer_2(input_program: str) -> int:
     program = input_program
     rearranged = ""
-    start_letter = "r"
+    from_letter = "r"
     while program:
-        max_letter = max(program, key=lambda x: get_dist(start_letter, x))
+        max_letter = max(program, key=lambda x: get_dist(from_letter, x))
         max_index = program.find(max_letter)
-        program = get_new_program(max_index, program)
+        program = program_without(max_index, program)
         rearranged += max_letter
-    a = get_answer(rearranged)
-    return a
+    res = get_answer(rearranged)
+    return res
 
 
 def main():
