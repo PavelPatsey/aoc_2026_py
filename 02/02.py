@@ -25,20 +25,10 @@ def get_answer(program: str) -> int:
     return res
 
 
-def program_without(index: int, program: str) -> str:
-    new_program = program[:index] + program[index + 1:]
-    return new_program
-
-
-def get_answer_2(input_program: str) -> int:
-    program = input_program
-    rearranged = ""
-    while program:
-        max_letter = max(program, key=lambda x: get_dist("r", x))
-        max_index = program.find(max_letter)
-        program = program_without(max_index, program)
-        rearranged += max_letter
-    res = get_answer(rearranged)
+def get_answer_2(program: str) -> int:
+    sorted_list = sorted(program, key=lambda x: get_dist("r", x), reverse=True)
+    sorted_program = "".join(sorted_list)
+    res = get_answer(sorted_program)
     return res
 
 
