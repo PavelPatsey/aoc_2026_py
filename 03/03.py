@@ -67,22 +67,20 @@ def get_answer(grid):
 
 
 def get_answer_2(grid):
+    points = set()
     squares = set()
-    visited = set()
     rows = len(grid)
     cols = len(grid[0])
-    for row0, col0 in product(range(rows), range(cols)):
-        for row1, col1 in product(range(rows), range(cols)):
-            t = (row0, col0), (row1, col1)
-            square = tuple(sorted(t))
-            if square in visited:
-                continue
-            visited.add(square)
-            (r0, c0), (r1, c1) = square
-            vertices = get_square_vertices(square, grid)
-            if vertices:
-                squares.add(vertices)
-    print(f"{squares=}")
+    for r, c in product(range(rows), range(cols)):
+        if grid[r][c] == "#":
+            points.add((r, c))
+    print(f"{points=}")
+    for comb in combinations(points, 2):
+        (r0, c0), (r1, c1) = comb
+        # print(f"{comb=}")
+        vertices = get_square_vertices(comb, grid)
+        if vertices:
+            squares.add(vertices)
     res = len(squares)
     return res
 
@@ -124,7 +122,7 @@ if __name__ == "__main__":
     g = ["#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"]
     assert get_answer_2(g) == 6
 
-    g = ['#######', '#######', '#######', '#######', '#######', '#######', '#######']
+    g = ["#######", "#######", "#######", "#######", "#######", "#######", "#######"]
     assert get_answer_2(g) == 196
 
     main()
