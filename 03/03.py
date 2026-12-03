@@ -26,8 +26,8 @@ def is_square(r0, r1, c0, c1, grid) -> bool:
     return grid[r0][c0] == grid[r0][c1] == grid[r1][c0] == grid[r1][c1] == "#"
 
 
-def get_square_vertices(points, grid) -> tuple | None:
-    (r0, c0), (r1, c1) = points
+def get_square_vertices(pair, grid) -> tuple | None:
+    (r0, c0), (r1, c1) = pair
 
     dr = r1 - r0
     dc = c1 - c0
@@ -65,16 +65,13 @@ def get_answer(grid):
 
 
 def get_answer_2(grid):
-    points = set()
     squares = set()
     rows = len(grid)
     cols = len(grid[0])
-    for r, c in product(range(rows), range(cols)):
-        if grid[r][c] == "#":
-            points.add((r, c))
+    points = [(r, c) for r, c in product(range(rows), range(cols)) if grid[r][c] == "#"]
 
-    for comb in combinations(points, 2):
-        vertices = get_square_vertices(comb, grid)
+    for pair in combinations(points, 2):
+        vertices = get_square_vertices(pair, grid)
         if vertices:
             squares.add(vertices)
 
