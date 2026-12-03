@@ -26,10 +26,10 @@ def is_square(r0, r1, c0, c1, grid) -> bool:
     return grid[r0][c0] == grid[r0][c1] == grid[r1][c0] == grid[r1][c1] == "#"
 
 
-def is_valid_square(points, grid) -> bool:
+def get_square_vertices(points, grid) -> tuple | None:
     (r0, c0), (r1, c1) = points
     if (r0, c0) == (r1, c1):
-        return False
+        return None
 
     dr = r1 - r0
     dc = c1 - c0
@@ -37,16 +37,10 @@ def is_valid_square(points, grid) -> bool:
     r2, c2 = r1 - dc, c1 + dr
     r3, c3 = r0 - dc, c0 + dr
 
-    return (
-        in_grid(r0, c0, grid)
-        and grid[r0][c0] == "#"
-        and in_grid(r1, c1, grid)
-        and grid[r1][c1] == "#"
-        and in_grid(r2, c2, grid)
-        and grid[r2][c2] == "#"
-        and in_grid(r3, c3, grid)
-        and grid[r3][c3] == "#"
-    )
+    vertices = [(r0, c0), (r1, c1), (r2, c2), (r3, c3)]
+    if all(in_grid(r, c, grid) and grid[r][c] == "#" for r, c in vertices):
+        return tuple(sorted(vertices))
+    return None
 
 
 def get_answer(grid):
@@ -85,15 +79,16 @@ def get_answer_2(grid):
                 continue
             visited.add(square)
             (r0, c0), (r1, c1) = square
-            if is_valid_square(square, grid):
-                squares.add(square)
-    print(f'{squares=}')
-    res = len(squares)//2
+            vertices = get_square_vertices(square, grid)
+            if vertices:
+                squares.add(vertices)
+    print(f"{squares=}")
+    res = len(squares)
     return res
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     grid = get_data(file)
     print(grid)
     print(f"{get_answer(grid)=}")
@@ -103,6 +98,7 @@ def main():
 if __name__ == "__main__":
     g = ["#...#", ".....", ".....", ".....", "#...#"]
     assert get_answer(g) == 1
+    assert get_answer_2(g) == 1
 
     g = [".#..#", ".....", ".....", ".#..#", "....."]
     assert get_answer(g) == 1
@@ -121,5 +117,14 @@ if __name__ == "__main__":
 
     g = ["#...#", ".....", ".....", ".....", "#...#"]
     assert get_answer_2(g) == 1
+
+    g = ["..#..", ".....", "#...#", ".....", "..#.."]
+    assert get_answer_2(g) == 1
+
+    g = ["#..#..#", ".......", ".......", "#..#..#", ".......", ".......", "#..#..#"]
+    assert get_answer_2(g) == 6
+
+    g = ['#######', '#######', '#######', '#######', '#######', '#######', '#######']
+    assert get_answer_2(g) == 196
 
     main()
