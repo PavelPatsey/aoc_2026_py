@@ -28,8 +28,6 @@ def is_square(r0, r1, c0, c1, grid) -> bool:
 
 def get_square_vertices(points, grid) -> tuple | None:
     (r0, c0), (r1, c1) = points
-    if (r0, c0) == (r1, c1):
-        return None
 
     dr = r1 - r0
     dc = c1 - c0
@@ -74,13 +72,12 @@ def get_answer_2(grid):
     for r, c in product(range(rows), range(cols)):
         if grid[r][c] == "#":
             points.add((r, c))
-    print(f"{points=}")
+
     for comb in combinations(points, 2):
-        (r0, c0), (r1, c1) = comb
-        # print(f"{comb=}")
         vertices = get_square_vertices(comb, grid)
         if vertices:
             squares.add(vertices)
+
     res = len(squares)
     return res
 
@@ -88,7 +85,6 @@ def get_answer_2(grid):
 def main():
     file = "input.txt"
     grid = get_data(file)
-    print(grid)
     print(f"{get_answer(grid)=}")
     print(f"{get_answer_2(grid)=}")
 
