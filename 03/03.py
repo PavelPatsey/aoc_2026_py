@@ -22,6 +22,10 @@ def square_in_grid(r0, r1, c0, c1, grid) -> bool:
     )
 
 
+def is_valid_square(r0, r1, c0, c1, grid) -> bool:
+    return grid[r0][c0] == grid[r0][c1] == grid[r1][c0] == grid[r1][c1] == "#"
+
+
 def get_answer(grid):
     squares = set()
     rows = len(grid)
@@ -40,9 +44,8 @@ def get_answer(grid):
             dx = c1 - c0
             r0 = r
             r1 = r + dx
-            if (
-                square_in_grid(r0, r1, c0, c1, grid)
-                and grid[r0][c0] == grid[r0][c1] == grid[r1][c0] == grid[r1][c1] == "#"
+            if square_in_grid(r0, r1, c0, c1, grid) and is_valid_square(
+                r0, r1, c0, c1, grid
             ):
                 t = (r0, c0), (r1, c1)
                 squares.add(t)
