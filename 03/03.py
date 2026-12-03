@@ -33,6 +33,7 @@ def get_answer(grid):
             if grid[r][c] == "#":
                 s.append(c)
 
+        print(f"{s=}")
         for comb in combinations(s, 2):
             print(f"{comb=}")
             c0, c1 = comb
@@ -43,7 +44,8 @@ def get_answer(grid):
                 square_in_grid(r0, r1, c0, c1, grid)
                 and grid[r0][c0] == grid[r0][c1] == grid[r1][c0] == grid[r1][c1] == "#"
             ):
-                squares.add((r, c))
+                t = (r0, c0), (r1, c1)
+                squares.add(t)
                 print(f"{squares=}")
 
     res = len(squares)
@@ -51,7 +53,7 @@ def get_answer(grid):
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     grid = get_data(file)
     print(grid)
     print(f"{get_answer(grid)=}")
@@ -72,5 +74,8 @@ if __name__ == "__main__":
 
     grid = ["#..#", ".##.", ".##.", "#..#"]
     assert get_answer(grid) == 2
+
+    grid = ["#.#.#", ".....", "#.#.#", ".....", "#.#.#"]
+    assert get_answer(grid) == 5
 
     main()
