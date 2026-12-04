@@ -41,11 +41,7 @@ def find_instruction(barcode: str) -> str:
 
 
 def get_answer(data) -> int:
-    res = 0
-    for barcode in data:
-        instruction = find_instruction(barcode)
-        res += len(instruction)
-    return res
+    return sum(len(find_instruction(barcode)) for barcode in data)
 
 
 def get_answer_2(data) -> int:
