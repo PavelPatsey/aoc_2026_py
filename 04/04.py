@@ -4,7 +4,7 @@ def get_data(input_file):
     return data
 
 
-def make_chunks(barcode: str, n: int) -> list[str]:
+def split_into_chunks(barcode: str, n: int) -> list[str]:
     chunks = []
     for i in range(0, len(barcode), n):
         chunk = barcode[i : i + n].ljust(n, "?")
@@ -12,7 +12,7 @@ def make_chunks(barcode: str, n: int) -> list[str]:
     return chunks
 
 
-def check_instruction(chunks: list[str]) -> str | None:
+def resolve_instruction(chunks: list[str]) -> str | None:
     res = []
     for c in range(len(chunks[0])):
         chars = set()
@@ -27,31 +27,31 @@ def check_instruction(chunks: list[str]) -> str | None:
         elif len(chars) >= 2:
             return None
         else:
-            assert f"Error chars case! {chars=}"
+            raise AssertionError(f"Error chars case! {chars=}")
     return "".join(res)
 
 
-def make_instruction(barcode: str) -> str:
+def find_instruction(barcode: str) -> str:
     for i in range(1, len(barcode)):
-        chunks = make_chunks(barcode, i)
-        inst = check_instruction(chunks)
-        if inst:
-            return inst
+        chunks = split_into_chunks(barcode, i)
+        instruction = resolve_instruction(chunks)
+        if instruction:
+            return instruction
     return barcode
 
 
-def get_answer(data):
+def get_answer(data) -> int:
     res = 0
     for barcode in data:
-        instr = make_instruction(barcode)
-        res += len(instr)
+        instruction = find_instruction(barcode)
+        res += len(instruction)
     return res
 
 
-def get_answer_2(data):
+def get_answer_2(data) -> int:
     barcode = "".join(data)
-    instr = make_instruction(barcode)
-    return len(instr)
+    instruction = find_instruction(barcode)
+    return len(instruction)
 
 
 def main():
@@ -62,20 +62,20 @@ def main():
 
 
 if __name__ == "__main__":
-    assert make_chunks("rgbrgbrgbr", 2) == ["rg", "br", "gb", "rg", "br"]
-    assert make_chunks("rgbrgbrgbr", 3) == ["rgb", "rgb", "rgb", "r??"]
+    assert split_into_chunks("rgbrgbrgbr", 2) == ["rg", "br", "gb", "rg", "br"]
+    assert split_into_chunks("rgbrgbrgbr", 3) == ["rgb", "rgb", "rgb", "r??"]
 
-    assert make_chunks("?rv", 1) == ["?", "r", "v"]
-    assert make_chunks("?rv", 2) == ["?r", "v?"]
+    assert split_into_chunks("?rv", 1) == ["?", "r", "v"]
+    assert split_into_chunks("?rv", 2) == ["?r", "v?"]
 
-    assert check_instruction(["rg", "br", "gb", "rg", "br"]) == None
-    assert check_instruction(["rgb", "rgb", "rgb", "r??"]) == "rgb"
-    assert check_instruction(["?r", "v?"]) == "vr"
+    assert resolve_instruction(["rg", "br", "gb", "rg", "br"]) is None
+    assert resolve_instruction(["rgb", "rgb", "rgb", "r??"]) == "rgb"
+    assert resolve_instruction(["?r", "v?"]) == "vr"
 
-    assert make_instruction("rgbrgbrgbr") == "rgb"
-    assert make_instruction("?rv") == "vr"
-    assert make_instruction("o??v???y") == "o?yv?"  # "ovyvo"
-    assert make_instruction("??bg?v??") == "?vbg"  # "bvbg"
-    assert make_instruction("???") == "?"
+    assert find_instruction("rgbrgbrgbr") == "rgb"
+    assert find_instruction("?rv") == "vr"
+    assert find_instruction("o??v???y") == "o?yv?"  # "ovyvo"
+    assert find_instruction("??bg?v??") == "?vbg"  # "bvbg"
+    assert find_instruction("???") == "?"
 
     main()
