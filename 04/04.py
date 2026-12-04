@@ -5,29 +5,25 @@ def get_data(input_file):
 
 
 def split_into_chunks(barcode: str, n: int) -> list[str]:
-    chunks = []
-    for i in range(0, len(barcode), n):
-        chunk = barcode[i : i + n].ljust(n, "?")
-        chunks.append(chunk)
-    return chunks
+    return [barcode[i : i + n].ljust(n, "?") for i in range(0, len(barcode), n)]
 
 
-def resolve_instruction(chunks: list[str]) -> str | None:
+def resolve_instruction(chunks: list[str]) -> str:
     res = []
     for c in range(len(chunks[0])):
-        chars = set()
+        column = set()
         for r in range(len(chunks)):
-            chars.add(chunks[r][c])
+            column.add(chunks[r][c])
 
-        if len(chars) == 1:
-            res.append(chars.pop())
-        elif "?" in chars and len(chars) == 2:
-            chars.remove("?")
-            res.append(chars.pop())
-        elif len(chars) >= 2:
-            return None
+        if len(column) == 1:
+            res.append(column.pop())
+        elif "?" in column and len(column) == 2:
+            column.remove("?")
+            res.append(column.pop())
+        elif len(column) >= 2:
+            return ""
         else:
-            raise AssertionError(f"Error chars case! {chars=}")
+            raise AssertionError(f"Error chars case! {column=}")
     return "".join(res)
 
 
@@ -64,7 +60,7 @@ if __name__ == "__main__":
     assert split_into_chunks("?rv", 1) == ["?", "r", "v"]
     assert split_into_chunks("?rv", 2) == ["?r", "v?"]
 
-    assert resolve_instruction(["rg", "br", "gb", "rg", "br"]) is None
+    assert resolve_instruction(["rg", "br", "gb", "rg", "br"]) == ""
     assert resolve_instruction(["rgb", "rgb", "rgb", "r??"]) == "rgb"
     assert resolve_instruction(["?r", "v?"]) == "vr"
 
