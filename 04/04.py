@@ -28,16 +28,12 @@ def check_instruction(chunks: list[str]) -> str | None:
             return None
         else:
             assert f"Error chars case! {chars=}"
-    print(f"{res=}")
     return "".join(res)
 
 
 def make_instruction(barcode: str) -> str:
     for i in range(1, len(barcode)):
         chunks = make_chunks(barcode, i)
-        print()
-        print(f"{i=} {chunks=}")
-
         inst = check_instruction(chunks)
         if inst:
             return inst
@@ -48,16 +44,21 @@ def get_answer(data):
     res = 0
     for barcode in data:
         instr = make_instruction(barcode)
-        print(len(instr), instr)
         res += len(instr)
     return res
+
+
+def get_answer_2(data):
+    barcode = "".join(data)
+    instr = make_instruction(barcode)
+    return len(instr)
 
 
 def main():
     file = "input.txt"
     data = get_data(file)
-    print(data)
     print(get_answer(data))
+    print(get_answer_2(data))
 
 
 if __name__ == "__main__":
