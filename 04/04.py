@@ -10,10 +10,8 @@ def split_into_chunks(barcode: str, n: int) -> list[str]:
 
 def resolve_instruction(chunks: list[str]) -> str:
     res = []
-    for c in range(len(chunks[0])):
-        column = set()
-        for r in range(len(chunks)):
-            column.add(chunks[r][c])
+    for col in zip(*chunks):
+        column = set(col)
 
         if len(column) == 1:
             res.append(column.pop())
