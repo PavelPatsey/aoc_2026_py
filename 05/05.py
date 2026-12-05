@@ -77,7 +77,7 @@ def press(value: int, button: str) -> int:
 def get_answer_2(buttons: deque[str]):
     visited = set()
 
-    def recursion(value: int) -> None:
+    def dfs(value: int) -> None:
         if value > 9999:
             return
         if value in visited:
@@ -85,10 +85,9 @@ def get_answer_2(buttons: deque[str]):
         visited.add(value)
         for button in buttons:
             new_value = press(value, button)
-            recursion(new_value)
+            dfs(new_value)
 
-    recursion(0)
-    print(f"{len(visited)=}")
+    dfs(0)
     return sum(visited)
 
 
