@@ -8,7 +8,7 @@ from utils import timer
 sys.setrecursionlimit(10_000)
 
 
-def get_buttons(input_file) -> list[str]:
+def get_buttons(input_file: str) -> list[str]:
     with open(input_file, "r") as file:
         data = file.read().strip().split()
     return [x.strip("[]") for x in data]
@@ -53,7 +53,7 @@ def get_answer(buttons: list[str]) -> int:
 
 
 @timer
-def get_answer_2_dfs(buttons: list[str]):
+def get_answer_2_dfs(buttons: list[str]) -> int:
     visited = set()
 
     def dfs(value: int) -> None:
@@ -71,7 +71,7 @@ def get_answer_2_dfs(buttons: list[str]):
 
 
 @timer
-def get_answer_2_bfs(buttons: list[str]):
+def get_answer_2_bfs(buttons: list[str]) -> int:
     visited = {0}
     queue = deque([0])
 

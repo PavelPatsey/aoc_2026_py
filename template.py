@@ -1,4 +1,4 @@
-def get_data(input_file):
+def get_data(input_file: str):
     with open(input_file, "r") as file:
         data = file.read().splitlines()
     return data
