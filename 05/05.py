@@ -24,8 +24,8 @@ def press(value: int, button: str) -> int:
     if "->" in button:
         acc_str = str(value)
         old, new = button.split("->")
-        new_value = acc_str.replace(old, new)
-        return int(new_value)
+        replaced = acc_str.replace(old, new)
+        return int(replaced)
     if "oct" in button:
         return int(oct(value)[2:])
     if "bksp" in button:
