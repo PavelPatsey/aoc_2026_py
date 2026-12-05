@@ -32,13 +32,12 @@ def press(value: int, button: str) -> int:
         return int(oct(value)[2:])
     if "bksp" in button:
         return value // 10
-    else:
-        raise AssertionError("error case")
+    raise AssertionError("Error case!")
 
 
-def process_buttons(buttons: Iterable[str]) -> int:
+def press_sequence(sequence: Iterable[str]) -> int:
     res = 0
-    for button in buttons:
+    for button in sequence:
         res = press(res, button)
     return res
 
@@ -48,7 +47,7 @@ def get_answer(buttons: list[str]) -> int:
     res = set()
     for i in range(1, 4):
         for comb in product(buttons, repeat=i):
-            r = process_buttons(comb)
+            r = press_sequence(comb)
             res.add(r)
     return sum(res)
 
@@ -97,12 +96,12 @@ def main():
 
 
 if __name__ == "__main__":
-    assert process_buttons(["9", "oct", "bksp"]) == 1
-    assert process_buttons(["9", "/2", "/2"]) == 2
-    assert process_buttons(["9", "/2"]) == 4
-    assert process_buttons(["9", "*9", "bksp"]) == 8
-    assert process_buttons(["9", "*9", "1->9"]) == 89
-    assert process_buttons(["9", "oct", "9"]) == 119
-    assert process_buttons(["9", "*9"]) == 81
+    assert press_sequence(["9", "oct", "bksp"]) == 1
+    assert press_sequence(["9", "/2", "/2"]) == 2
+    assert press_sequence(["9", "/2"]) == 4
+    assert press_sequence(["9", "*9", "bksp"]) == 8
+    assert press_sequence(["9", "*9", "1->9"]) == 89
+    assert press_sequence(["9", "oct", "9"]) == 119
+    assert press_sequence(["9", "*9"]) == 81
 
     main()
