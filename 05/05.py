@@ -3,6 +3,8 @@ from collections import deque
 from itertools import product
 from typing import Iterable
 
+from utils import timer
+
 sys.setrecursionlimit(10_000)
 
 
@@ -41,6 +43,7 @@ def process_buttons(buttons: Iterable[str]) -> int:
     return res
 
 
+@timer
 def get_answer(buttons: list[str]) -> int:
     res = set()
     for i in range(1, 4):
@@ -50,7 +53,8 @@ def get_answer(buttons: list[str]) -> int:
     return sum(res)
 
 
-def get_answer_2(buttons: list[str]):
+@timer
+def get_answer_2_dfs(buttons: list[str]):
     visited = set()
 
     def dfs(value: int) -> None:
@@ -67,12 +71,29 @@ def get_answer_2(buttons: list[str]):
     return sum(visited)
 
 
+@timer
+def get_answer_2_bfs(buttons: list[str]):
+    visited = {0}
+    queue = deque([0])
+
+    while queue:
+        value = queue.popleft()
+        for button in buttons:
+            new_value = press(value, button)
+            if new_value <= 9999 and new_value not in visited:
+                visited.add(new_value)
+                queue.append(new_value)
+
+    return sum(visited)
+
+
 def main():
     file = "input.txt"
     buttons = get_buttons(file)
     print(buttons)
     print(get_answer(buttons))
-    print(get_answer_2(buttons))
+    print(get_answer_2_dfs(buttons))
+    print(get_answer_2_bfs(buttons))
 
 
 if __name__ == "__main__":
