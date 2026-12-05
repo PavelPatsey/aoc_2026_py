@@ -1,5 +1,8 @@
+import sys
 from collections import deque
 from itertools import product
+
+sys.setrecursionlimit(10_000)
 
 
 def get_buttons(input_file) -> deque[str]:
@@ -40,7 +43,7 @@ def process_buttons(acc: int, buttons: deque[str]) -> int:
         raise AssertionError("error case")
 
 
-def get_answer(buttons: list[str]):
+def get_answer(buttons: deque[str]) -> int:
     res = set()
     for i in range(1, 4):
         for comb in product(buttons, repeat=i):
@@ -49,11 +52,52 @@ def get_answer(buttons: list[str]):
     return sum(res)
 
 
+def press(value: int, button: str) -> int:
+    if button.isdigit():
+        return value * 10 + int(button)
+    if "*" in button:
+        num = int(button[1:])
+        return value * num
+    if "/" in button:
+        num = int(button[1:])
+        return value // num
+    if "->" in button:
+        acc_str = str(value)
+        old, new = button.split("->")
+        new_acc = acc_str.replace(old, new)
+        return int(new_acc)
+    if "oct" in button:
+        return int(oct(value)[2:])
+    if "bksp" in button:
+        return value // 10
+    else:
+        raise AssertionError("error case")
+
+
+def get_answer_2(buttons: deque[str]):
+    visited = set()
+
+    def recursion(value: int) -> None:
+        if value > 9999:
+            return
+        if value in visited:
+            return
+        visited.add(value)
+        for button in buttons:
+            new_value = press(value, button)
+            recursion(new_value)
+
+    recursion(0)
+    print(f"{len(visited)=}")
+    return sum(visited)
+
+
 def main():
     file = "input.txt"
     buttons = get_buttons(file)
     print(buttons)
     print(get_answer(buttons))
+    print(get_answer_2(buttons))
 
 
 if __name__ == "__main__":
