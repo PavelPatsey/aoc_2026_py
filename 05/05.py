@@ -1,7 +1,8 @@
-def get_data(input_file):
+def get_buttons(input_file):
     with open(input_file, "r") as file:
-        data = file.read().splitlines()
-    return data
+        data = file.read().strip().split()
+    buttons = [x.strip("[]") for x in data]
+    return buttons
 
 
 def get_answer(data):
@@ -10,9 +11,9 @@ def get_answer(data):
 
 def main():
     file = "test_input.txt"
-    data = get_data(file)
-    print(data)
-    print(get_answer(data))
+    buttons = get_buttons(file)
+    print(buttons)
+    print(get_answer(buttons))
 
 
 if __name__ == "__main__":
