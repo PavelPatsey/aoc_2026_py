@@ -17,22 +17,23 @@ def get_buttons(input_file: str) -> list[str]:
 def press(value: int, button: str) -> int:
     if button.isdigit():
         return value * 10 + int(button)
-    if "*" in button:
+    elif "*" in button:
         num = int(button[1:])
         return value * num
-    if "/" in button:
+    elif "/" in button:
         num = int(button[1:])
         return value // num
-    if "->" in button:
+    elif "->" in button:
         acc_str = str(value)
         old, new = button.split("->")
         replaced = acc_str.replace(old, new)
         return int(replaced)
-    if "oct" in button:
+    elif "oct" in button:
         return int(oct(value)[2:])
-    if "bksp" in button:
+    elif "bksp" in button:
         return value // 10
-    raise AssertionError("Error case!")
+    else:
+        raise AssertionError("Error case!")
 
 
 def press_sequence(sequence: Iterable[str]) -> int:
