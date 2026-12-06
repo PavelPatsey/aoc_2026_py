@@ -16,7 +16,7 @@ def get_graph(input_file: str):
     return graph
 
 
-def bfs(start: int, graph: defaultdict[int, set[int]]) -> tuple[int, int]:
+def bfs(start: int, graph: defaultdict[int, list[int]]) -> tuple[int, int]:
     visited = {start}
     queue = deque([[start]])
     res = 0
