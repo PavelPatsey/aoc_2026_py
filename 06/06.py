@@ -39,12 +39,8 @@ def bfs(start: int, graph: defaultdict[int, set[int]]) -> tuple[int, int]:
 
 
 def get_answer(graph):
-    min_res = float("inf")
-    min_node = float("inf")
-    for start in graph.keys():
-        node, res = bfs(start, graph)
-        if res < min_res:
-            min_node, min_res = node, res
+    mapped = map(lambda x: bfs(x, graph), graph)
+    min_node, _min_res = min(mapped, key=lambda x: x[1])
     return min_node
 
 
