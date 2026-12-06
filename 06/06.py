@@ -4,7 +4,6 @@ from collections import defaultdict, deque
 def get_graph(input_file: str):
     with open(input_file, "r") as file:
         data = file.read().splitlines()
-    print(data)
     graph = defaultdict(set)
     for x in data:
         a, b = x.strip().split("-")
@@ -33,7 +32,6 @@ def bfs(start: int, graph: defaultdict[int, set]) -> tuple[int, int]:
                     visited.add(n)
         if lst:
             queue.append(lst)
-    print(f"{start=} {res=}")
     return start, res
 
 
@@ -44,14 +42,12 @@ def get_answer(graph):
         node, res = bfs(start, graph)
         if res < min_res:
             min_node, min_res = node, res
-        # res = min(bfs(node, graph), res)
     return min_node
 
 
 def main():
     file = "input.txt"
     graph = get_graph(file)
-    print(graph)
     print(get_answer(graph))
 
 
