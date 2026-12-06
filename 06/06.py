@@ -7,11 +7,11 @@ def get_graph(input_file: str):
     graph = defaultdict(set)
     for x in data:
         a, b = x.strip().split("-")
-        x = int(a)
-        for y in b.split(","):
-            y = int(y)
-            graph[x].add(y)
-            graph[y].add(x)
+        v = int(a)
+        us = [int(x) for x in b.split(",")]
+        for u in us:
+            graph[v].add(u)
+            graph[u].add(v)
 
     return graph
 
