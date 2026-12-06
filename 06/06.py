@@ -4,14 +4,14 @@ from collections import defaultdict, deque
 def get_graph(input_file: str):
     with open(input_file, "r") as file:
         data = file.read().splitlines()
-    graph = defaultdict(set)
+    graph = defaultdict(list)
     for x in data:
         a, b = x.strip().split("-")
         v = int(a)
         us = [int(x) for x in b.split(",")]
         for u in us:
-            graph[v].add(u)
-            graph[u].add(v)
+            graph[v].append(u)
+            graph[u].append(v)
 
     return graph
 
