@@ -16,22 +16,25 @@ def get_graph(input_file: str):
     return graph
 
 
-def bfs(start: int, graph: defaultdict[int, set]) -> tuple[int, int]:
+def bfs(start: int, graph: defaultdict[int, set[int]]) -> tuple[int, int]:
     visited = {start}
     queue = deque([[start]])
     res = 0
 
     while queue:
         res += 1
-        nodes = queue.popleft()
-        lst = []
-        for node in nodes:
-            for n in graph[node]:
-                if n not in visited:
-                    lst.append(n)
-                    visited.add(n)
-        if lst:
-            queue.append(lst)
+        curr_level = queue.popleft()
+        next_level = []
+
+        for node in curr_level:
+            for neighbor in graph[node]:
+                if neighbor not in visited:
+                    next_level.append(neighbor)
+                    visited.add(neighbor)
+
+        if next_level:
+            queue.append(next_level)
+
     return start, res
 
 
