@@ -2,16 +2,6 @@ import re
 from collections import defaultdict, deque
 from dataclasses import dataclass
 
-"""
-A is at 10606,13707
-B is +17,-161 from A
-C is -91,+60 from D
-E is at 10379,13888
-G is +0,-0 from H
-SHOVEL is between F and C
-F is at 9960,13817
-D is between E and B
-"""
 RE_AT = re.compile(r"^(?P<target>[A-Z]+) is at (?P<x>\d+),(?P<y>\d+)$")
 RE_FROM = re.compile(
     r"^(?P<target>[A-Z]+) is (?P<dx>[+-]?\d+),(?P<dy>[+-]?\d+) from (?P<from>[A-Z]+)$"
@@ -21,25 +11,20 @@ RE_BETWEEN = re.compile(
 )
 
 
-@dataclass
+@dataclass(frozen=True)
 class Location:
     name: str
-    x: int | None = None
-    y: int | None = None
+    x: int
+    y: int
 
 
-def get_data(input_file: str):
+def get_data(input_file: str) -> list[str]:
     with open(input_file, "r") as file:
         data = file.read().splitlines()
-    descriptions = {}
-    for desc in data:
-        name, _ = desc.split(" ", 1)
-        descriptions[name] = desc
-    return descriptions
+    return data
 
 
-def get_answer(descriptions: dict[str, str]):
-    start = "SHOVEL"
+def get_answer(descriptions: dict[str, str], start: str):
     visited = [start]
     queue = deque([start])
 
@@ -72,8 +57,6 @@ def get_answer(descriptions: dict[str, str]):
             visited.append(from_2)
         else:
             raise AssertionError(f"Invalid instruction: {desc}")
-
-    print(f"{visited=}")
 
     locations = {}
     for name in reversed(visited):
@@ -114,15 +97,17 @@ def get_answer(descriptions: dict[str, str]):
             raise AssertionError(f"Invalid instruction: {desc}")
 
     start_loc = locations[start]
-    print(f"{start_loc=}")
     return start_loc.x, start_loc.y
 
 
 def main():
-    file = "test_input.txt"
-    descriptions = get_data(file)
-    print(descriptions)
-    print(get_answer(descriptions))
+    file = "input.txt"
+    data = get_data(file)
+    descriptions = {desc.split(" ", 1)[0]: desc for desc in data}
+
+    start = "SHOVEL"
+    x, y = get_answer(descriptions, start)
+    print(f"{x},{y}")
 
 
 if __name__ == "__main__":
