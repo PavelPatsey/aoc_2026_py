@@ -39,16 +39,14 @@ def get_pos(pos: int, seed: str) -> int:
     if pos <= len(seed):
         return pos
 
-    tail_len = pos - len(seed)
-    step = find_step(tail_len)
+    added_len = pos - len(seed)
+    step = find_step(added_len)
 
-    tail_pos = step * (step + 1) // 2
-    step_pos = len(seed) + tail_pos
-    prev_step_pos = step_pos - step
-    pos_in_slice = pos - prev_step_pos
+    prev_step_len = len(seed) + step * (step - 1) // 2
+    pos_in_step = pos - prev_step_len
 
-    slice_pos = step
-    new_pos = slice_pos + step - pos_in_slice
+    pos_in_slice_reversed = step - pos_in_step
+    new_pos = step + pos_in_slice_reversed
     return get_pos(new_pos, seed)
 
 
