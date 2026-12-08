@@ -1,3 +1,7 @@
+from utils import timer
+from functools import cache
+
+
 def get_data(input_file: str):
     with open(input_file, "r") as file:
         data = file.read().splitlines()
@@ -7,6 +11,7 @@ def get_data(input_file: str):
     return seed, start, length
 
 
+@timer
 def get_password(seed: str, start: int, length: int) -> str:
     new_seed = seed
     i = 0
@@ -20,7 +25,7 @@ def get_password(seed: str, start: int, length: int) -> str:
 
 
 def get_pos(pos: int, seed: str) -> int:
-    print(f"{pos=}")
+    # print(f"{pos=}")
     if pos <= len(seed):
         return pos
     tail_len = pos - len(seed)
@@ -29,29 +34,28 @@ def get_pos(pos: int, seed: str) -> int:
     while step * (step + 1) // 2 < tail_len:
         step += 1
 
-    print(f"{step=}")
+    # print(f"{step=}")
     tail_pos = step * (step + 1) // 2
-    print(f"{tail_pos=}")
+    # print(f"{tail_pos=}")
     pos_step = len(seed) + tail_pos
-    print(f"{pos_step=}")
+    # print(f"{pos_step=}")
     prev_pos_step = pos_step - step
-    print(f"{prev_pos_step=}")
+    # print(f"{prev_pos_step=}")
     pos_in_slice = pos - prev_pos_step
-    print(f"{pos_in_slice=}")
+    # print(f"{pos_in_slice=}")
 
     slice_pos = step
-    print(f"{slice_pos=}")
+    # print(f"{slice_pos=}")
     new_pos = slice_pos + step - pos_in_slice
-    print(f"{new_pos=}")
-    print()
+    # print(f"{new_pos=}")
+    # print()
 
     return get_pos(new_pos, seed)
 
 
+@timer
 def get_password_2(seed: str, start: int, length: int) -> str:
     password = []
-    start = 1
-    length = 20
     for i in range(length):
         pos = get_pos(start + i, seed)
         indx = pos - 1
@@ -61,14 +65,13 @@ def get_password_2(seed: str, start: int, length: int) -> str:
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     seed, start, length = get_data(file)
     print(seed, start, length)
-    print(f"{get_password(seed, start, length)=}")
+    print(get_password(seed, start, length))
 
-    print(f"{get_password_2(seed, start, length)=}")
-    # dx = 100000000000000
-    # print(get_password_2(seed, start + dx, length))
+    print(get_password_2(seed, start, length))
+    print(get_password_2(seed, start + 100000000000000, length))
 
 
 def test():
