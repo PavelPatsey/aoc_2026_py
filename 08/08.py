@@ -23,12 +23,12 @@ def get_password(seed: str, start: int, length: int) -> str:
     return password
 
 
-def find_step(tail_len: int) -> int:
+def find_step(target_sum: int) -> int:
     lo = 1
-    hi = tail_len
+    hi = target_sum
     while lo < hi:
         mid = (lo + hi) // 2
-        if mid * (mid + 1) // 2 >= tail_len:
+        if mid * (mid + 1) // 2 >= target_sum:
             hi = mid
         else:
             lo = mid + 1
