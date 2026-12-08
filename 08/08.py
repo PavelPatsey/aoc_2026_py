@@ -1,5 +1,4 @@
 from utils import timer
-from functools import cache
 
 
 def get_data(input_file: str):
@@ -24,24 +23,34 @@ def get_password(seed: str, start: int, length: int) -> str:
     return password
 
 
+def find_step(tail_len: int) -> int:
+    lo = 1
+    hi = tail_len
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if mid * (mid + 1) // 2 >= tail_len:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
 def get_pos(pos: int, seed: str) -> int:
     # print(f"{pos=}")
     if pos <= len(seed):
         return pos
     tail_len = pos - len(seed)
 
-    step = 1
-    while step * (step + 1) // 2 < tail_len:
-        step += 1
+    step = find_step(tail_len)
 
     # print(f"{step=}")
     tail_pos = step * (step + 1) // 2
     # print(f"{tail_pos=}")
-    pos_step = len(seed) + tail_pos
-    # print(f"{pos_step=}")
-    prev_pos_step = pos_step - step
-    # print(f"{prev_pos_step=}")
-    pos_in_slice = pos - prev_pos_step
+    step_pos = len(seed) + tail_pos
+    # print(f"{step_pos=}")
+    prev_step_pos = step_pos - step
+    # print(f"{prev_step_pos=}")
+    pos_in_slice = pos - prev_step_pos
     # print(f"{pos_in_slice=}")
 
     slice_pos = step
