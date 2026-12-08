@@ -36,29 +36,19 @@ def find_step(tail_len: int) -> int:
 
 
 def get_pos(pos: int, seed: str) -> int:
-    # print(f"{pos=}")
     if pos <= len(seed):
         return pos
-    tail_len = pos - len(seed)
 
+    tail_len = pos - len(seed)
     step = find_step(tail_len)
 
-    # print(f"{step=}")
     tail_pos = step * (step + 1) // 2
-    # print(f"{tail_pos=}")
     step_pos = len(seed) + tail_pos
-    # print(f"{step_pos=}")
     prev_step_pos = step_pos - step
-    # print(f"{prev_step_pos=}")
     pos_in_slice = pos - prev_step_pos
-    # print(f"{pos_in_slice=}")
 
     slice_pos = step
-    # print(f"{slice_pos=}")
     new_pos = slice_pos + step - pos_in_slice
-    # print(f"{new_pos=}")
-    # print()
-
     return get_pos(new_pos, seed)
 
 
