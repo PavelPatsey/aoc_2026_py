@@ -47,6 +47,15 @@ DIRS4_DICT = {
     "right": (0, 1),
 }
 
+SHAPE_TO_DIRS = {
+    "|": {"up", "down"},
+    "-": {"left", "right"},
+    "F": {"right", "down"},
+    "7": {"left", "down"},
+    "L": {"up", "right"},
+    "J": {"left", "up"},
+}
+
 
 def find_trace(r, c, grid) -> str | None:
     state = {}
@@ -55,63 +64,66 @@ def find_trace(r, c, grid) -> str | None:
     dr, dc = DIRS4_DICT["up"]
     if not in_grid(r + dr, c + dc, grid):
         state["up"] = False
-    elif grid[r + dr][c + dc] == "#":
-        state["down"] = False
     elif grid[r + dr][c + dc] == ".":
         state["up"] = None
     elif grid[r + dr][c + dc] in {"F", "7", "|"}:
         state["up"] = True
     else:
-        raise AssertionError("Invalid `up` case")
+        state["up"] = False
 
     # right (0, 1)
     dr, dc = DIRS4_DICT["right"]
     if not in_grid(r + dr, c + dc, grid):
         state["right"] = False
-    elif grid[r + dr][c + dc] == "#":
-        state["down"] = False
     elif grid[r + dr][c + dc] == ".":
         state["right"] = None
     elif grid[r + dr][c + dc] in {"J", "7", "-"}:
         state["right"] = True
     else:
-        raise AssertionError("Invalid `right` case")
+        state["right"] = False
 
     # down (1, 0)
     dr, dc = DIRS4_DICT["down"]
-    a = grid[r + dr][c + dc]
     if not in_grid(r + dr, c + dc, grid):
-        state["down"] = False
-    elif grid[r + dr][c + dc] == "#":
         state["down"] = False
     elif grid[r + dr][c + dc] == ".":
         state["down"] = None
     elif grid[r + dr][c + dc] in {"L", "J", "|"}:
         state["down"] = True
     else:
-        raise AssertionError("Invalid `down` case")
+        state["down"] = False
 
     # left (0, -1)
     dr, dc = DIRS4_DICT["left"]
     if not in_grid(r + dr, c + dc, grid):
         state["left"] = False
-    elif grid[r + dr][c + dc] == "#":
-        state["down"] = False
     elif grid[r + dr][c + dc] == ".":
         state["left"] = None
     elif grid[r + dr][c + dc] in {"L", "F", "-"}:
         state["left"] = True
     else:
-        raise AssertionError("Invalid `left` case")
+        state["left"] = False
 
-    must_connect = [x for x in state.values() if x == True]
+    must_connect = {k for k, v in state.items() if v is True}
     if len(must_connect) > 2:
         return None
-    cannot_connect = [x for x in state.values() if x == False]
+    cannot_connect = {k for k, v in state.items() if v is False}
     if len(cannot_connect) > 2:
         return None
 
-    return
+    # state = {"up": False, "right": False, "down": None, "left": None}
+    # must_connect = set()
+    # cannot_connect = {"right", "up"}
+
+    candidates = []
+    for shape, dirs in SHAPE_TO_DIRS.items():
+        if must_connect.issubset(dirs) and dirs.isdisjoint(cannot_connect):
+            candidates.append(shape)
+
+    if len(candidates) == 1:
+        return candidates[0]
+
+    return None
 
 
 def resolve_grid(input_grid) -> list[list[str]]:
@@ -154,10 +166,9 @@ def get_answer(grid):
 
 
 def main():
-    file = "input.txt"
+    file = "test_input_2.txt"
     data = get_data(file)
     grid = get_grid(data)
-    print(f"{grid=}")
     print(get_answer(grid))
 
 
