@@ -100,6 +100,7 @@ def calculate_grid(input_grid) -> list[list[str]]:
     # grid[0][cols - 1] = "7"
     # grid[rows - 1][0] = "L"
     # grid[rows - 1][cols - 1] = "J"
+    show_grid(grid)
 
     found = True
     while found:
@@ -107,13 +108,11 @@ def calculate_grid(input_grid) -> list[list[str]]:
         for r in range(rows):
             for c in range(cols):
                 if grid[r][c] == ".":
-                    for dr, dc in DIRS4:
-                        nr = r + dr
-                        nc = c + dc
-                        cell = find_cell(nr, nc, grid)
-                        if cell:
-                            grid[nr][nc] = cell
-                            found = True
+                    cell = find_cell(r, c, grid)
+                    if cell:
+                        grid[r][c] = cell
+                        found = True
+
         show_grid(grid)
     return grid
 
