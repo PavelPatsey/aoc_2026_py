@@ -1,4 +1,3 @@
-from collections import defaultdict
 from copy import deepcopy
 
 DIRS4 = (
@@ -41,63 +40,78 @@ def in_grid(r, c, grid):
     return 0 <= r < rows and 0 <= c < cols
 
 
-def find_cell(r, c, grid) -> str | None:
-    if not in_grid(r, c, grid):
+DIRS4_DICT = {
+    "up": (-1, 0),
+    "down": (1, 0),
+    "left": (0, -1),
+    "right": (0, 1),
+}
+
+
+def find_trace(r, c, grid) -> str | None:
+    state = {}
+
+    # up (-1, 0)
+    dr, dc = DIRS4_DICT["up"]
+    if not in_grid(r + dr, c + dc, grid):
+        state["up"] = False
+    elif grid[r + dr][c + dc] == "#":
+        state["down"] = False
+    elif grid[r + dr][c + dc] == ".":
+        state["up"] = None
+    elif grid[r + dr][c + dc] in {"F", "7", "|"}:
+        state["up"] = True
+    else:
+        raise AssertionError("Invalid `up` case")
+
+    # right (0, 1)
+    dr, dc = DIRS4_DICT["right"]
+    if not in_grid(r + dr, c + dc, grid):
+        state["right"] = False
+    elif grid[r + dr][c + dc] == "#":
+        state["down"] = False
+    elif grid[r + dr][c + dc] == ".":
+        state["right"] = None
+    elif grid[r + dr][c + dc] in {"J", "7", "-"}:
+        state["right"] = True
+    else:
+        raise AssertionError("Invalid `right` case")
+
+    # down (1, 0)
+    dr, dc = DIRS4_DICT["down"]
+    a = grid[r + dr][c + dc]
+    if not in_grid(r + dr, c + dc, grid):
+        state["down"] = False
+    elif grid[r + dr][c + dc] == "#":
+        state["down"] = False
+    elif grid[r + dr][c + dc] == ".":
+        state["down"] = None
+    elif grid[r + dr][c + dc] in {"L", "J", "|"}:
+        state["down"] = True
+    else:
+        raise AssertionError("Invalid `down` case")
+
+    # left (0, -1)
+    dr, dc = DIRS4_DICT["left"]
+    if not in_grid(r + dr, c + dc, grid):
+        state["left"] = False
+    elif grid[r + dr][c + dc] == "#":
+        state["down"] = False
+    elif grid[r + dr][c + dc] == ".":
+        state["left"] = None
+    elif grid[r + dr][c + dc] in {"L", "F", "-"}:
+        state["left"] = True
+    else:
+        raise AssertionError("Invalid `left` case")
+
+    must_connect = [x for x in state.values() if x == True]
+    if len(must_connect) > 2:
+        return None
+    cannot_connect = [x for x in state.values() if x == False]
+    if len(cannot_connect) > 2:
         return None
 
-    # "-" left (0, -1) and right (0, 1)
-    if (
-        in_grid(r, c - 1, grid)
-        and grid[r][c - 1] in {"L", "F", "-"}
-        and in_grid(r, c + 1, grid)
-        and grid[r][c + 1] in {"J", "7", "-"}
-    ):
-        return "-"
-
-    # "|" up (-1, 0) and down (1, 0)
-    if (
-        in_grid(r - 1, c, grid)
-        and grid[r - 1][c] in {"F", "7", "|"}
-        and in_grid(r + 1, c, grid)
-        and grid[r + 1][c] in {"L", "J", "|"}
-    ):
-        return "|"
-
-    code = []
-    # up (-1, 0)
-    if in_grid(r - 1, c, grid) and grid[r - 1][c] in {"F", "7", "|", "."}:
-        code.append(1)
-    else:
-        code.append(0)
-    # right (0, 1)
-    if in_grid(r, c + 1, grid) and grid[r][c + 1] in {"J", "7", "-", "."}:
-        code.append(1)
-    else:
-        code.append(0)
-    # down (1, 0)
-    if in_grid(r + 1, c, grid) and grid[r + 1][c] in {"L", "J", "|", "."}:
-        code.append(1)
-    else:
-        code.append(0)
-    # left (0, -1)
-    if in_grid(r, c - 1, grid) and grid[r][c - 1] in {"L", "F", "-", "."}:
-        code.append(1)
-    else:
-        code.append(0)
-
-    code_str = "".join(str(x) for x in code)
-
-    code_to_cell = {
-        # urdl
-        "1100": "L",
-        "0110": "F",
-        "0011": "7",
-        "1001": "J",
-    }
-
-    cell = code_to_cell.get(code_str, None)
-
-    return cell
+    return
 
 
 def resolve_grid(input_grid) -> list[list[str]]:
@@ -105,24 +119,17 @@ def resolve_grid(input_grid) -> list[list[str]]:
     rows = len(grid)
     cols = len(grid[0])
 
-    # grid[0][0] = "F"
-    # grid[0][cols - 1] = "7"
-    # grid[rows - 1][0] = "L"
-    # grid[rows - 1][cols - 1] = "J"
-    show_grid(grid)
-
     found = True
     while found:
         found = False
         for r in range(rows):
             for c in range(cols):
                 if grid[r][c] == ".":
-                    cell = find_cell(r, c, grid)
-                    if cell:
-                        grid[r][c] = cell
+                    trace = find_trace(r, c, grid)
+                    if trace:
+                        grid[r][c] = trace
                         found = True
 
-        show_grid(grid)
     return grid
 
 
@@ -147,7 +154,7 @@ def get_answer(grid):
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     data = get_data(file)
     grid = get_grid(data)
     print(f"{grid=}")
@@ -163,12 +170,12 @@ def tests_find_cell():
         [".", ".", ".", ".", ".", "."],
         [".", ".", ".", "#", ".", "."],
     ]
-    assert find_cell(0, 2, grid) == "7"
-    assert find_cell(0, 0, grid) == "F"
-    assert find_cell(5, 0, grid) == "L"
-    assert find_cell(5, 5, grid) == "J"
-    assert find_cell(0, 5, grid) == "7"
-    assert find_cell(1, 1, grid) is None
+    assert find_trace(0, 2, grid) == "7"
+    assert find_trace(0, 0, grid) == "F"
+    assert find_trace(5, 0, grid) == "L"
+    assert find_trace(5, 5, grid) == "J"
+    assert find_trace(0, 5, grid) == "7"
+    assert find_trace(1, 1, grid) is None
 
     grid = [
         ["F", ".", "7", "#", ".", "."],
@@ -178,9 +185,9 @@ def tests_find_cell():
         [".", ".", ".", ".", ".", "."],
         [".", ".", ".", "#", ".", "."],
     ]
-    assert find_cell(0, 1, grid) == "-"
-    assert find_cell(1, 2, grid) == "|"
-    assert find_cell(4, 4, grid) is None
+    assert find_trace(0, 1, grid) == "-"
+    assert find_trace(1, 2, grid) == "|"
+    assert find_trace(4, 4, grid) is None
 
 
 def test_resolve_grid():
@@ -199,6 +206,33 @@ def test_resolve_grid():
         ["L", ".", ".", "7", ".", "."],
         ["F", ".", ".", ".", ".", "."],
         ["L", "-", "J", "#", "L", "J"],
+    ]
+    actual_new_grid = resolve_grid(grid)
+    assert actual_new_grid == expected_new_grid
+
+    grid = [
+        [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+        [".", "|", ".", "F", ".", ".", "|", ".", ".", "."],
+        [".", ".", "|", ".", ".", ".", ".", "-", ".", "."],
+        [".", ".", ".", "L", ".", "F", "-", ".", ".", "J"],
+        ["L", ".", ".", ".", "#", ".", ".", ".", "-", "."],
+        [".", ".", ".", ".", ".", "-", ".", ".", ".", "|"],
+        [".", ".", "7", "#", "L", ".", ".", "|", ".", "."],
+        ["|", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+        [".", ".", "|", "|", ".", ".", "-", ".", "-", "."],
+        [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
+    ]
+    expected_new_grid = [
+        ["F", "7", "F", "-", ".", ".", ".", ".", ".", "7"],
+        ["|", "|", "|", "F", ".", ".", "|", "L", ".", "."],
+        [".", ".", "|", "|", "F", "J", "L", "-", ".", "."],
+        [".", ".", ".", "L", "J", "F", "-", ".", ".", "J"],
+        ["L", ".", ".", "7", "#", "L", ".", ".", "-", "7"],
+        ["F", ".", ".", "J", "F", "-", ".", "F", "7", "|"],
+        ["|", "F", "7", "#", "L", ".", ".", "|", "|", "|"],
+        ["|", "|", "|", "F", ".", ".", ".", "J", "L", "J"],
+        ["|", "|", "|", "|", ".", ".", "-", "-", "-", "7"],
+        ["L", "J", "L", "J", "L", "-", "-", "-", "-", "J"],
     ]
     actual_new_grid = resolve_grid(grid)
     assert actual_new_grid == expected_new_grid
