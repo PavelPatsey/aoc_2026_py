@@ -8,6 +8,15 @@ DIRS4 = (
     (1, 0),
 )
 
+TRACE_TO_MICROSECONDS = {
+    "|": 2,
+    "-": 3,
+    "F": 5,
+    "7": 7,
+    "L": 11,
+    "J": 13,
+}
+
 
 def get_data(input_file: str):
     with open(input_file, "r") as file:
@@ -117,15 +126,31 @@ def resolve_grid(input_grid) -> list[list[str]]:
     return grid
 
 
+def calculate_grid(grid: list[list[str]]) -> int:
+    res = 0
+    rows = len(grid)
+    cols = len(grid[0])
+
+    for r in range(rows):
+        for c in range(cols):
+            trace = grid[r][c]
+            ms = TRACE_TO_MICROSECONDS.get(trace, 0)
+            dx = ms * (1 + r + c * 1000)
+            res += dx
+    return res
+
+
 def get_answer(grid):
     resolved_grid = resolve_grid(grid)
-    return
+    res = calculate_grid(resolved_grid)
+    return res
 
 
 def main():
     file = "test_input.txt"
     data = get_data(file)
     grid = get_grid(data)
+    print(f"{grid=}")
     print(get_answer(grid))
 
 
@@ -179,9 +204,19 @@ def test_resolve_grid():
     assert actual_new_grid == expected_new_grid
 
 
+def test_calculate_grid():
+    grid = [
+        ["F", "-", "7"],
+        ["|", "#", "|"],
+        ["L", "-", "J"],
+    ]
+    assert calculate_grid(grid) == 50104
+
+
 def run_tests():
     tests_find_cell()
     test_resolve_grid()
+    test_calculate_grid()
 
 
 if __name__ == "__main__":
