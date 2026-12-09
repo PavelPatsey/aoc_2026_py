@@ -36,6 +36,24 @@ def find_cell(r, c, grid) -> str | None:
     if not in_grid(r, c, grid):
         return None
 
+    # "-" left (0, -1) and right (0, 1)
+    if (
+        in_grid(r, c - 1, grid)
+        and grid[r][c - 1] in {"L", "F", "-"}
+        and in_grid(r, c + 1, grid)
+        and grid[r][c + 1] in {"J", "7", "-"}
+    ):
+        return "-"
+
+    # "|" up (-1, 0) and down (1, 0)
+    if (
+        in_grid(r - 1, c, grid)
+        and grid[r - 1][c] in {"F", "7", "|"}
+        and in_grid(r + 1, c, grid)
+        and grid[r + 1][c] in {"L", "J", "|"}
+    ):
+        return "|"
+
     code = []
     # up (-1, 0)
     if in_grid(r - 1, c, grid) and grid[r - 1][c] in {"F", "7", "|", "."}:
@@ -43,7 +61,7 @@ def find_cell(r, c, grid) -> str | None:
     else:
         code.append(0)
     # right (0, 1)
-    if in_grid(r, c + 1, grid) and grid[r][c + 1] in {"J", "-", "."}:
+    if in_grid(r, c + 1, grid) and grid[r][c + 1] in {"J", "7", "-", "."}:
         code.append(1)
     else:
         code.append(0)
@@ -53,7 +71,7 @@ def find_cell(r, c, grid) -> str | None:
     else:
         code.append(0)
     # left (0, -1)
-    if in_grid(r, c - 1, grid) and grid[r][c - 1] in {"L", "-", "."}:
+    if in_grid(r, c - 1, grid) and grid[r][c - 1] in {"L", "F", "-", "."}:
         code.append(1)
     else:
         code.append(0)
@@ -129,7 +147,19 @@ def run_tests():
     assert find_cell(0, 5, grid) == "7"
     assert find_cell(1, 1, grid) is None
 
+    grid = [
+        ["F", ".", "7", "#", ".", "."],
+        [".", ".", ".", ".", ".", "."],
+        ["F", ".", "J", ".", "F", "."],
+        ["L", ".", ".", "7", ".", "."],
+        [".", ".", ".", ".", ".", "."],
+        [".", ".", ".", "#", ".", "."],
+    ]
+    assert find_cell(0, 1, grid) == "-"
+    assert find_cell(1, 2, grid) == "|"
+    assert find_cell(4, 4, grid) is None
+
 
 if __name__ == "__main__":
     run_tests()
-    main()
+    # main()
