@@ -111,10 +111,6 @@ def find_trace(r, c, grid) -> str | None:
     if len(cannot_connect) > 2:
         return None
 
-    # state = {"up": False, "right": False, "down": None, "left": None}
-    # must_connect = set()
-    # cannot_connect = {"right", "up"}
-
     candidates = []
     for shape, dirs in SHAPE_TO_DIRS.items():
         if must_connect.issubset(dirs) and dirs.isdisjoint(cannot_connect):
