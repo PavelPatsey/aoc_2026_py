@@ -84,8 +84,6 @@ def find_cell(r, c, grid) -> str | None:
         "0110": "F",
         "0011": "7",
         "1001": "J",
-        "1010": "|",
-        "0101": "-",
     }
 
     cell = code_to_cell.get(code_str, None)
@@ -108,7 +106,7 @@ def calculate_grid(input_grid) -> list[list[str]]:
         found = False
         for r in range(rows):
             for c in range(cols):
-                if grid[r][c] != ".":
+                if grid[r][c] == ".":
                     for dr, dc in DIRS4:
                         nr = r + dr
                         nc = c + dc
@@ -117,6 +115,7 @@ def calculate_grid(input_grid) -> list[list[str]]:
                             grid[nr][nc] = cell
                             found = True
         show_grid(grid)
+    return grid
 
 
 def get_answer(grid):
@@ -131,7 +130,7 @@ def main():
     print(get_answer(grid))
 
 
-def run_tests():
+def tests_find_cell():
     grid = [
         [".", ".", ".", "#", ".", "."],
         [".", ".", ".", ".", ".", "."],
@@ -160,6 +159,32 @@ def run_tests():
     assert find_cell(4, 4, grid) is None
 
 
+def test_calculate_grid():
+    grid = [
+        [".", ".", ".", "#", ".", "."],
+        [".", ".", ".", ".", ".", "."],
+        ["F", ".", ".", ".", "F", "."],
+        ["L", ".", ".", "7", ".", "."],
+        [".", ".", ".", ".", ".", "."],
+        [".", ".", ".", "#", ".", "."],
+    ]
+    expected_new_grid = [
+        ["F", "-", "7", "#", "F", "7"],
+        ["L", ".", ".", ".", ".", "."],
+        ["F", ".", ".", "J", "F", "."],
+        ["L", ".", ".", "7", ".", "."],
+        ["F", ".", ".", ".", ".", "."],
+        ["L", "-", "J", "#", "L", "J"],
+    ]
+    actual_new_grid = calculate_grid(grid)
+    assert actual_new_grid == expected_new_grid
+
+
+def run_tests():
+    tests_find_cell()
+    test_calculate_grid()
+
+
 if __name__ == "__main__":
     run_tests()
-    # main()
+    main()
