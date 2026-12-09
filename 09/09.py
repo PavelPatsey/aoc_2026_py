@@ -91,7 +91,7 @@ def find_cell(r, c, grid) -> str | None:
     return cell
 
 
-def calculate_grid(input_grid) -> list[list[str]]:
+def resolve_grid(input_grid) -> list[list[str]]:
     grid = deepcopy(input_grid)
     rows = len(grid)
     cols = len(grid[0])
@@ -118,7 +118,7 @@ def calculate_grid(input_grid) -> list[list[str]]:
 
 
 def get_answer(grid):
-    new_grid = calculate_grid(grid)
+    resolved_grid = resolve_grid(grid)
     return
 
 
@@ -158,7 +158,7 @@ def tests_find_cell():
     assert find_cell(4, 4, grid) is None
 
 
-def test_calculate_grid():
+def test_resolve_grid():
     grid = [
         [".", ".", ".", "#", ".", "."],
         [".", ".", ".", ".", ".", "."],
@@ -175,13 +175,13 @@ def test_calculate_grid():
         ["F", ".", ".", ".", ".", "."],
         ["L", "-", "J", "#", "L", "J"],
     ]
-    actual_new_grid = calculate_grid(grid)
+    actual_new_grid = resolve_grid(grid)
     assert actual_new_grid == expected_new_grid
 
 
 def run_tests():
     tests_find_cell()
-    test_calculate_grid()
+    test_resolve_grid()
 
 
 if __name__ == "__main__":
