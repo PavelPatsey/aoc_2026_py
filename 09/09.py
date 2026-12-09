@@ -166,7 +166,7 @@ def get_answer(grid):
 
 
 def main():
-    file = "test_input_2.txt"
+    file = "input.txt"
     data = get_data(file)
     grid = get_grid(data)
     print(get_answer(grid))
