@@ -1,6 +1,8 @@
 from collections import deque
 from textwrap import dedent
 
+from utils import timer
+
 DIRS4 = (
     (0, -1),
     (0, 1),
@@ -31,54 +33,59 @@ def show_grid(grid):
     print()
 
 
-def bfs(grid):
-    coordinates = []
+@timer
+def min_instructions(grid) -> int:
+    robots = []
     shelters = []
     rows = len(grid)
     cols = len(grid[0])
     for r in range(rows):
         for c in range(cols):
             if grid[r][c] == "@":
-                coordinates.append((r, c))
+                robots.append((r, c))
             if grid[r][c] == "S":
                 shelters.append((r, c))
 
-    results = []
     shelters = tuple(sorted(shelters))
-    coordinates = tuple(sorted(coordinates))
+    robots = tuple(sorted(robots))
     visited = set()
-    visited.add(coordinates)
-    queue = deque([(0, coordinates)])
+    visited.add(robots)
+    queue = deque([(0, robots)])
 
     while queue:
         n, robots = queue.popleft()
 
         if robots == shelters:
-            results.append(n)
+            print(f"{n=}")
+            return n
 
         for i, pos in enumerate(robots):
             r, c = pos
+
+            if grid[r][c] == "S":
+                continue
+
             for dr, dc in DIRS4:
                 nr = r + dr
                 nc = c + dc
                 new_pos = nr, nc
 
                 if grid[nr][nc] != "#" and new_pos not in robots:
-                    new_pos = nr, nc
-                    new_positions = robots[:i] + (new_pos,) + robots[i + 1 :]
-                    new_positions = tuple(sorted(new_positions))
-                    if new_positions not in visited:
-                        visited.add(new_positions)
-                        state = n + 1, new_positions
+                    new_robots = list(robots)
+                    new_robots[i] = nr, nc
+                    new_robots = tuple(sorted(new_robots))
+                    if new_robots not in visited:
+                        visited.add(new_robots)
+                        state = n + 1, new_robots
                         queue.append(state)
-    print(f"{results=}")
-    return min(results)
+
+    raise AssertionError("No result")
 
 
 def get_answer(grids):
     res = 1
     for grid in grids:
-        res *= bfs(grid)
+        res *= min_instructions(grid)
     return res
 
 
@@ -102,7 +109,7 @@ def test():
         ###################
         """).strip()
     grid = get_grids(data)[0]
-    bfs(grid)
+    assert min_instructions(grid) == 28
 
 
 if __name__ == "__main__":
