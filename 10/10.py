@@ -33,7 +33,6 @@ def show_grid(grid):
     print()
 
 
-@timer
 def bfs(start, grid) -> int:
     visited = set()
     visited.add(start)
@@ -41,8 +40,8 @@ def bfs(start, grid) -> int:
 
     while queue:
         n, (r, c) = queue.popleft()
+
         if grid[r][c] == "S":
-            print(f"{n=}")
             return n
 
         for dr, dc in DIRS4:
@@ -74,6 +73,7 @@ def get_robots_shelters(grid):
     return robots, shelters
 
 
+@timer
 def get_answer(grids):
     res = 1
     for grid in grids:
@@ -133,7 +133,7 @@ def min_instructions(grid) -> int:
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     data = get_data(file)
     grids = get_grids(data)
     # for grid in grids:
