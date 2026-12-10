@@ -1,12 +1,5 @@
 from copy import deepcopy
 
-DIRS4 = (
-    (0, -1),
-    (0, 1),
-    (-1, 0),
-    (1, 0),
-)
-
 TRACE_TO_MICROSECONDS = {
     "|": 2,
     "-": 3,
@@ -168,7 +161,7 @@ def main():
     print(get_answer(grid))
 
 
-def tests_find_cell():
+def test_find_cell():
     grid = [
         [".", ".", ".", "#", ".", "."],
         [".", ".", ".", ".", ".", "."],
@@ -269,7 +262,7 @@ def test_calculate_grid():
 
 
 def run_tests():
-    tests_find_cell()
+    test_find_cell()
     test_resolve_grid()
     test_calculate_grid()
 
