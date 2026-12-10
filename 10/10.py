@@ -34,6 +34,56 @@ def show_grid(grid):
 
 
 @timer
+def bfs(start, grid) -> int:
+    visited = set()
+    visited.add(start)
+    queue = deque([(0, start)])
+
+    while queue:
+        n, (r, c) = queue.popleft()
+        if grid[r][c] == "S":
+            print(f"{n=}")
+            return n
+
+        for dr, dc in DIRS4:
+            nr = r + dr
+            nc = c + dc
+            new_pos = (nr, nc)
+            if grid[nr][nc] != "#" and new_pos not in visited:
+                visited.add(new_pos)
+                state = n + 1, new_pos
+                queue.append(state)
+
+    raise AssertionError("No result")
+
+
+def get_robots_shelters(grid):
+    robots = []
+    shelters = []
+    rows = len(grid)
+    cols = len(grid[0])
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "@":
+                robots.append((r, c))
+            if grid[r][c] == "S":
+                shelters.append((r, c))
+
+    shelters = tuple(sorted(shelters))
+    robots = tuple(sorted(robots))
+    return robots, shelters
+
+
+def get_answer(grids):
+    res = 1
+    for grid in grids:
+        robots, _shelters = get_robots_shelters(grid)
+        res *= sum(bfs(robot, grid) for robot in robots)
+    return res
+
+
+# It might be needed in the second part
+@timer
 def min_instructions(grid) -> int:
     robots = []
     shelters = []
@@ -82,13 +132,6 @@ def min_instructions(grid) -> int:
     raise AssertionError("No result")
 
 
-def get_answer(grids):
-    res = 1
-    for grid in grids:
-        res *= min_instructions(grid)
-    return res
-
-
 def main():
     file = "test_input.txt"
     data = get_data(file)
@@ -109,7 +152,9 @@ def test():
         ###################
         """).strip()
     grid = get_grids(data)[0]
-    assert min_instructions(grid) == 28
+    assert bfs((1, 1), grid) == 8
+    assert bfs((1, 7), grid) == 8
+    assert bfs((1, 13), grid) == 12
 
 
 if __name__ == "__main__":
