@@ -50,7 +50,7 @@ def bfs(start, grid) -> int:
         for dr, dc in DIRS4:
             nr = r + dr
             nc = c + dc
-            new_pos = (nr, nc)
+            new_pos = nr, nc
             if grid[nr][nc] != "#" and new_pos not in visited:
                 visited.add(new_pos)
                 state = n + 1, new_pos
@@ -86,9 +86,9 @@ def get_answer(grids):
 
 
 @timer
-def a_star_broadcast(robots: tuple, shelters: tuple, grid: list[list[str]]) -> int:
-    visited = set()
-    visited.add(robots)
+def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) -> int:
+    visited = {}
+    visited[robots] = 0
     states = []
     state = 0, 0, robots
     states.append(state)
@@ -101,8 +101,8 @@ def a_star_broadcast(robots: tuple, shelters: tuple, grid: list[list[str]]) -> i
         if robots == shelters:
             return g
 
-        max_h = 0
         for dr, dc in DIRS4:
+            max_h = 0
             new_robots_list = list(robots)
             for i, pos in enumerate(robots):
                 r, c = pos
@@ -117,9 +117,9 @@ def a_star_broadcast(robots: tuple, shelters: tuple, grid: list[list[str]]) -> i
                 max_h = max(max_h, h)
 
             new_robots = tuple(sorted(new_robots_list))
-            if new_robots not in visited:
-                visited.add(new_robots)
-                new_g = g + 1
+            new_g = g + 1
+            if new_robots not in visited or new_g < visited[new_robots]:
+                visited[new_robots] = new_g
                 new_f = new_g + max_h
                 state = new_f, new_g, new_robots
                 heapq.heappush(states, state)
