@@ -115,7 +115,7 @@ def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) ->
                     h = bfs((r, c), grid)
                 max_h = max(max_h, h)
 
-            new_robots = tuple(sorted(new_robots_list))
+            new_robots = tuple(new_robots_list)
             new_g = g + 1
             if new_robots not in visited or new_g < visited[new_robots]:
                 visited[new_robots] = new_g
