@@ -125,6 +125,9 @@ def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) ->
         # f = g + h
         f, g, robots = heapq.heappop(states)
 
+        if g > visited[robots]:
+            continue
+
         if robots == shelters:
             return g
 
