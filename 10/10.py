@@ -87,8 +87,7 @@ def get_answer(grids):
 
 @timer
 def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) -> int:
-    visited = {}
-    visited[robots] = 0
+    visited = {robots: 0}
     states = []
     state = 0, 0, robots
     states.append(state)
