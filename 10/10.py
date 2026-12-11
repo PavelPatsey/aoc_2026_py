@@ -1,3 +1,4 @@
+import heapq
 from collections import deque
 from textwrap import dedent
 
@@ -82,66 +83,58 @@ def get_answer(grids):
     return res
 
 
-# It might be needed in the second part
 @timer
-def min_instructions(grid) -> int:
-    robots = []
-    shelters = []
-    rows = len(grid)
-    cols = len(grid[0])
-    for r in range(rows):
-        for c in range(cols):
-            if grid[r][c] == "@":
-                robots.append((r, c))
-            if grid[r][c] == "S":
-                shelters.append((r, c))
-
-    shelters = tuple(sorted(shelters))
-    robots = tuple(sorted(robots))
+def min_instructions(robots: tuple, shelters: tuple, grid: list[list[str]]) -> int:
     visited = set()
     visited.add(robots)
-    queue = deque([(0, robots)])
+    states = []
+    state = 0, robots
+    states.append(state)
+    heapq.heapify(states)
 
-    while queue:
-        n, robots = queue.popleft()
+    while states:
+        n, robots = heapq.heappop(states)
 
         if robots == shelters:
-            print(f"{n=}")
             return n
 
-        for i, pos in enumerate(robots):
-            r, c = pos
-
-            if grid[r][c] == "S":
-                continue
-
-            for dr, dc in DIRS4:
+        for dr, dc in DIRS4:
+            new_robots_list = list(robots)
+            for i, pos in enumerate(robots):
+                r, c = pos
                 nr = r + dr
                 nc = c + dc
-                new_pos = nr, nc
 
-                if grid[nr][nc] != "#" and new_pos not in robots:
-                    new_robots = list(robots)
-                    new_robots[i] = nr, nc
-                    new_robots = tuple(sorted(new_robots))
-                    if new_robots not in visited:
-                        visited.add(new_robots)
-                        state = n + 1, new_robots
-                        queue.append(state)
+                if grid[nr][nc] != "#":
+                    new_robots_list[i] = nr, nc
+
+            new_robots = tuple(sorted(new_robots_list))
+            if new_robots not in visited:
+                visited.add(new_robots)
+                state = n + 1, new_robots
+                heapq.heappush(states, state)
 
     raise AssertionError("No result")
 
 
+@timer
+def get_answer_2(grids):
+    res = 1
+    for grid in grids:
+        robots, shelters = get_robots_shelters(grid)
+        res *= min_instructions(robots, shelters, grid)
+    return res
+
+
 def main():
-    file = "input.txt"
+    file = "test_input.txt"
     data = get_data(file)
     grids = get_grids(data)
-    # for grid in grids:
-    #     show_grid(grid)
     print(get_answer(grids))
+    print(get_answer_2(grids))
 
 
-def test():
+def test_bfs():
     data = dedent("""
         ###################
         #@#...#@....#@....#
@@ -157,6 +150,53 @@ def test():
     assert bfs((1, 13), grid) == 12
 
 
+def test_min_instructions():
+    data = dedent("""
+        ###################
+        #@#...#@....#@....#
+        #.#.#.#.###.#.#####
+        #...#.#.#.#.#.#...#
+        #.#####.#.#.#.#.#.#
+        #....S#...#S#...#S#
+        ###################
+        """).strip()
+
+    grid = get_grids(data)[0]
+    robots, shelters = get_robots_shelters(grid)
+    assert min_instructions(robots, shelters, grid) == 21
+
+    data = dedent("""
+        #########################
+        #@..#.#@....#@..#.#@....#
+        #.###.#.#####.#.#.#####.#
+        #.....#.#...#.#.#.#.#...#
+        #####.#.#.###.###.#.#.###
+        #....S#....S#....S#....S#
+        #########################
+        """).strip()
+
+    grid = get_grids(data)[0]
+    robots, shelters = get_robots_shelters(grid)
+    assert min_instructions(robots, shelters, grid) == 16
+
+    data = dedent("""
+        #########################
+        #@..#...#@....#.#@......#
+        #.#.#.#.#.#####.#.#.#####
+        #.#...#.#.#.....#.#.....#
+        #.#######.#.###.#.#####.#
+        #...#...#.#...#.#.#...#.#
+        #.#.#.###.###.#.#.###.#.#
+        #.#....S#.....#S#...#..S#
+        #########################
+        """).strip()
+
+    grid = get_grids(data)[0]
+    robots, shelters = get_robots_shelters(grid)
+    assert min_instructions(robots, shelters, grid) == 34
+
+
 if __name__ == "__main__":
-    test()
+    test_bfs()
+    test_min_instructions()
     main()
