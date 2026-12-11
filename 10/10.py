@@ -85,8 +85,36 @@ def get_answer(grids):
     return res
 
 
+def make_distances_to_shelter(grid: tuple[tuple[str]]) -> dict[tuple[int, int], int]:
+    distances = {}
+    queue = deque()
+
+    rows = len(grid)
+    cols = len(grid[0])
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == "S":
+                pos = r, c
+                distances[pos] = 0
+                queue.append(pos)
+
+    while queue:
+        r, c = queue.popleft()
+        for dr, dc in DIRS4:
+            nr = r + dr
+            nc = c + dc
+            new_pos = (nr, nc)
+            if grid[nr][nc] != "#" and new_pos not in distances:
+                new_dist = distances[(r, c)] + 1
+                distances[new_pos] = new_dist
+                queue.append(new_pos)
+
+    return distances
+
+
 @timer
 def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) -> int:
+    h_map = make_distances_to_shelter(grid)
     visited = {robots: 0}
     states = []
     state = 0, 0, robots
@@ -109,10 +137,10 @@ def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) ->
                 nc = c + dc
 
                 if grid[nr][nc] != "#":
-                    h = bfs((nr, nc), grid)
+                    h = h_map[(nr, nc)]
                     new_robots_list[i] = nr, nc
                 else:
-                    h = bfs((r, c), grid)
+                    h = h_map[(r, c)]
                 max_h = max(max_h, h)
 
             new_robots = tuple(new_robots_list)
