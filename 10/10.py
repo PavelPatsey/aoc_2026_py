@@ -35,7 +35,6 @@ def show_grid(grid):
     print()
 
 
-@cache
 def bfs(start, grid) -> int:
     visited = set()
     visited.add(start)
@@ -116,8 +115,11 @@ def make_distances_to_shelter(grid: tuple[tuple[str]]) -> dict[tuple[int, int], 
 def a_star_broadcast(robots: tuple, shelters: tuple, grid: tuple[tuple[str]]) -> int:
     h_map = make_distances_to_shelter(grid)
     visited = {robots: 0}
+    h0 = max(h_map[robot] for robot in robots)
+    g0 = 0
+    f0 = h0 + g0
     states = []
-    state = 0, 0, robots
+    state = f0, g0, robots
     states.append(state)
     heapq.heapify(states)
 
