@@ -1,5 +1,6 @@
 import heapq
 from collections import deque
+from functools import cache
 from textwrap import dedent
 
 from utils import timer
@@ -21,7 +22,7 @@ def get_data(input_file: str):
 def get_grids(file_data):
     grids = []
     for data in file_data.split("\n\n"):
-        grid = [[x for x in line] for line in data.splitlines()]
+        grid = tuple(tuple(x for x in line) for line in data.splitlines())
         grids.append(grid)
 
     return grids
@@ -34,6 +35,7 @@ def show_grid(grid):
     print()
 
 
+@cache
 def bfs(start, grid) -> int:
     visited = set()
     visited.add(start)
@@ -84,20 +86,22 @@ def get_answer(grids):
 
 
 @timer
-def min_instructions(robots: tuple, shelters: tuple, grid: list[list[str]]) -> int:
+def a_star_broadcast(robots: tuple, shelters: tuple, grid: list[list[str]]) -> int:
     visited = set()
     visited.add(robots)
     states = []
-    state = 0, robots
+    state = 0, 0, robots
     states.append(state)
     heapq.heapify(states)
 
     while states:
-        n, robots = heapq.heappop(states)
+        # f = g + h
+        f, g, robots = heapq.heappop(states)
 
         if robots == shelters:
-            return n
+            return g
 
+        max_h = 0
         for dr, dc in DIRS4:
             new_robots_list = list(robots)
             for i, pos in enumerate(robots):
@@ -106,12 +110,18 @@ def min_instructions(robots: tuple, shelters: tuple, grid: list[list[str]]) -> i
                 nc = c + dc
 
                 if grid[nr][nc] != "#":
+                    h = bfs((nr, nc), grid)
                     new_robots_list[i] = nr, nc
+                else:
+                    h = bfs((r, c), grid)
+                max_h = max(max_h, h)
 
             new_robots = tuple(sorted(new_robots_list))
             if new_robots not in visited:
                 visited.add(new_robots)
-                state = n + 1, new_robots
+                new_g = g + 1
+                new_f = new_g + max_h
+                state = new_f, new_g, new_robots
                 heapq.heappush(states, state)
 
     raise AssertionError("No result")
@@ -122,12 +132,12 @@ def get_answer_2(grids):
     res = 1
     for grid in grids:
         robots, shelters = get_robots_shelters(grid)
-        res *= min_instructions(robots, shelters, grid)
+        res *= a_star_broadcast(robots, shelters, grid)
     return res
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     data = get_data(file)
     grids = get_grids(data)
     print(get_answer(grids))
@@ -150,7 +160,7 @@ def test_bfs():
     assert bfs((1, 13), grid) == 12
 
 
-def test_min_instructions():
+def test_a_star_broadcast():
     data = dedent("""
         ###################
         #@#...#@....#@....#
@@ -163,7 +173,7 @@ def test_min_instructions():
 
     grid = get_grids(data)[0]
     robots, shelters = get_robots_shelters(grid)
-    assert min_instructions(robots, shelters, grid) == 21
+    assert a_star_broadcast(robots, shelters, grid) == 21
 
     data = dedent("""
         #########################
@@ -177,7 +187,7 @@ def test_min_instructions():
 
     grid = get_grids(data)[0]
     robots, shelters = get_robots_shelters(grid)
-    assert min_instructions(robots, shelters, grid) == 16
+    assert a_star_broadcast(robots, shelters, grid) == 16
 
     data = dedent("""
         #########################
@@ -193,10 +203,10 @@ def test_min_instructions():
 
     grid = get_grids(data)[0]
     robots, shelters = get_robots_shelters(grid)
-    assert min_instructions(robots, shelters, grid) == 34
+    assert a_star_broadcast(robots, shelters, grid) == 34
 
 
 if __name__ == "__main__":
     test_bfs()
-    test_min_instructions()
+    test_a_star_broadcast()
     main()
