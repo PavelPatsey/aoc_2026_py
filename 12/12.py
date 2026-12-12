@@ -93,6 +93,8 @@ def find_weights(grid) -> dict:
     for src_dir, dst_dir in combinations_with_replacement(DIRS4, 2):
         src_node = dir_to_node[src_dir]
         dst_node = dir_to_node[dst_dir]
+        assert grid[src_node[0]][src_node[1]] == "."
+        assert grid[dst_node[0]][dst_node[1]] == "."
         weight = find_shortest_length_path_bfs(src_node, dst_node, grid)
         weights[src_dir, dst_dir] = weight
         weights[dst_dir, src_dir] = weight
