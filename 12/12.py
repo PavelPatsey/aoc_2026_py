@@ -289,10 +289,12 @@ def test_dijkstra_room_T():
         ["t", "t", "t", "2", "9"],
         ["9", "9", "t", "9", "t"],
     ]
-    print(f"{dijkstra(LEFT, RIGHT, grid, weights)=}")
     assert dijkstra(LEFT, RIGHT, grid, weights) == 40
     assert dijkstra(RIGHT, LEFT, grid, weights) == 40
+
     assert dijkstra(LEFT, UP, grid, weights) is None
+    assert dijkstra(RIGHT, UP, grid, weights) is None
+    assert dijkstra(RIGHT, DOWN, grid, weights) is None
 
 
 def test_weights_T():
