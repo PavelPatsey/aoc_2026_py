@@ -95,7 +95,9 @@ def find_weights(grid) -> dict:
     return weights
 
 
-def check_src_dst_node(node: tuple[int, int], side: tuple[int, int], grid) -> None:
+def assert_side_midpoint_node(
+    node: tuple[int, int], side: tuple[int, int], grid
+) -> None:
     """
     This function checks (confirms) the assumption that the cells are connected at the midpoints of their sides.
     """
@@ -116,7 +118,7 @@ def check_src_dst_node(node: tuple[int, int], side: tuple[int, int], grid) -> No
         assert r == rows - 1
         assert c == cols // 2
     else:
-        raise AssertionError(f"Wrong side: {side}")
+        raise ValueError(f"Unknown or invalid side: {side}")
 
 
 def side_to_edge(
@@ -135,10 +137,6 @@ def side_to_edge(
         return [((rows - 1, c), DOWN) for c in range(cols)]
     else:
         raise AssertionError(f"Wrong direction: {side}")
-
-
-Side = tuple[int, int]
-Direction = tuple[int, int]
 
 
 def dijkstra(
@@ -165,8 +163,8 @@ def dijkstra(
         dist, node, side, start_node, start_side = heapq.heappop(queue)
 
         if (node, side) in ends:
-            check_src_dst_node(node, side, grid)
-            check_src_dst_node(start_node, start_side, grid)
+            assert_side_midpoint_node(node, side, grid)
+            assert_side_midpoint_node(start_node, start_side, grid)
             return dist
 
         r, c = node
