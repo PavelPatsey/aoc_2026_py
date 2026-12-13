@@ -1,3 +1,4 @@
+import heapq
 import re
 from collections import deque
 from itertools import combinations_with_replacement
@@ -8,13 +9,6 @@ DIRS4 = (
     (-1, 0),
     (1, 0),
 )
-
-DIRS4_DICT = {
-    "UP": (-1, 0),
-    "DOWN": (1, 0),
-    "LEFT": (0, -1),
-    "RIGHT": (0, 1),
-}
 
 
 LEFT = (0, -1)
@@ -101,10 +95,206 @@ def find_weights(grid) -> dict:
     return weights
 
 
+def check_src_dst_node(node: tuple[int, int], side: tuple[int, int], grid) -> None:
+    """
+    This function checks (confirms) the assumption that the cells are connected at the midpoints of their sides.
+    """
+    rows = len(grid)
+    cols = len(grid[0])
+
+    r, c = node
+    if side == LEFT:
+        assert r == rows // 2
+        assert c == 0
+    elif side == RIGHT:
+        assert r == rows // 2
+        assert c == cols - 1
+    elif side == UP:
+        assert r == 0
+        assert c == cols // 2
+    elif side == DOWN:
+        assert r == rows - 1
+        assert c == cols // 2
+    else:
+        raise AssertionError(f"Wrong side: {side}")
+
+
+def side_to_edge(
+    side: tuple[int, int],
+    grid,
+) -> list[tuple[tuple[int, int], tuple[int, int]]]:
+    rows = len(grid)
+    cols = len(grid[0])
+    if side == LEFT:
+        return [((r, 0), LEFT) for r in range(rows)]
+    elif side == RIGHT:
+        return [((r, cols - 1), RIGHT) for r in range(rows)]
+    elif side == UP:
+        return [((0, c), UP) for c in range(cols)]
+    elif side == DOWN:
+        return [((rows - 1, c), DOWN) for c in range(cols)]
+    else:
+        raise AssertionError(f"Wrong direction: {side}")
+
+
+Side = tuple[int, int]
+Direction = tuple[int, int]
+
+
+def dijkstra(
+    src_side: tuple[int, int],
+    dst_side: tuple[int, int],
+    grid,
+    weights,
+) -> int | None:
+    starts = side_to_edge(src_side, grid)
+    ends = side_to_edge(dst_side, grid)
+
+    queue = []
+    distances = {}
+    for start_node, start_side in starts:
+        start_r, start_c = start_node
+        start_node_name = grid[start_r][start_c]
+        start_dist = weights[start_node_name][start_side, start_side]
+        distances[start_node, start_side, start_node, start_side] = start_dist
+        state = start_dist, start_node, start_side, start_node, start_side
+        queue.append(state)
+    heapq.heapify(queue)
+
+    while queue:
+        dist, node, side, start_node, start_side = heapq.heappop(queue)
+
+        if (node, side) in ends:
+            check_src_dst_node(node, side, grid)
+            check_src_dst_node(start_node, start_side, grid)
+            return dist
+
+        r, c = node
+        node_name = grid[r][c]
+
+        # go to the next node
+        dr, dc = side
+        new_node = nr, nc = r + dr, c + dc
+        new_side = dr * (-1), dc * (-1)
+        new_dist = dist + 1
+        key = start_node, start_side, new_node, new_side
+        if in_grid(nr, nc, grid) and new_dist < distances.get(key, float("inf")):
+            distances[key] = new_dist
+            new_state = new_dist, new_node, new_side, start_node, start_side
+            heapq.heappush(queue, new_state)
+
+        # go to the remaining sides of the node
+        for new_side in (x for x in DIRS4 if x != side):
+            d_dist = weights[node_name][side, new_side]
+            if d_dist:
+                new_dist = dist + d_dist
+                key = start_node, start_side, node, new_side
+                if new_dist < distances.get(key, float("inf")):
+                    distances[key] = new_dist
+                    new_state = new_dist, node, new_side, start_node, start_side
+                    heapq.heappush(queue, new_state)
+
+    return None
+
+
 def main():
     file = "test_input.txt"
     recursive_rooms, mundane_rooms = parse_rooms(file)
-    print(f'{mundane_rooms["2"]=}')
+    # weights = {}
+    # for name, room in mundane_rooms.items():
+    #     weights[name] = find_weights(room)
+    # print(f"{weights=}")
+
+    # print(f'{recursive_rooms["T"]=}')
+
+
+def test_dijkstra_room_T():
+    weights = {
+        "T": {
+            ((0, -1), (0, -1)): 0,
+            ((0, -1), (0, 1)): 6,
+            ((0, 1), (0, -1)): 6,
+            ((0, -1), (-1, 0)): 8,
+            ((-1, 0), (0, -1)): 8,
+            ((0, -1), (1, 0)): 4,
+            ((1, 0), (0, -1)): 4,
+            ((0, 1), (0, 1)): 0,
+            ((0, 1), (-1, 0)): 4,
+            ((-1, 0), (0, 1)): 4,
+            ((0, 1), (1, 0)): 4,
+            ((1, 0), (0, 1)): 4,
+            ((-1, 0), (-1, 0)): 0,
+            ((-1, 0), (1, 0)): 6,
+            ((1, 0), (-1, 0)): 6,
+            ((1, 0), (1, 0)): 0,
+        },
+        "t": {
+            ((0, -1), (0, -1)): 0,
+            ((0, -1), (0, 1)): None,
+            ((0, 1), (0, -1)): None,
+            ((0, -1), (-1, 0)): None,
+            ((-1, 0), (0, -1)): None,
+            ((0, -1), (1, 0)): 4,
+            ((1, 0), (0, -1)): 4,
+            ((0, 1), (0, 1)): 0,
+            ((0, 1), (-1, 0)): 4,
+            ((-1, 0), (0, 1)): 4,
+            ((0, 1), (1, 0)): None,
+            ((1, 0), (0, 1)): None,
+            ((-1, 0), (-1, 0)): 0,
+            ((-1, 0), (1, 0)): None,
+            ((1, 0), (-1, 0)): None,
+            ((1, 0), (1, 0)): 0,
+        },
+        "9": {
+            ((0, -1), (0, -1)): 0,
+            ((0, -1), (0, 1)): None,
+            ((0, 1), (0, -1)): None,
+            ((0, -1), (-1, 0)): None,
+            ((-1, 0), (0, -1)): None,
+            ((0, -1), (1, 0)): None,
+            ((1, 0), (0, -1)): None,
+            ((0, 1), (0, 1)): 0,
+            ((0, 1), (-1, 0)): None,
+            ((-1, 0), (0, 1)): None,
+            ((0, 1), (1, 0)): None,
+            ((1, 0), (0, 1)): None,
+            ((-1, 0), (-1, 0)): 0,
+            ((-1, 0), (1, 0)): None,
+            ((1, 0), (-1, 0)): None,
+            ((1, 0), (1, 0)): 0,
+        },
+        "2": {
+            ((0, -1), (0, -1)): 0,
+            ((0, -1), (0, 1)): None,
+            ((0, 1), (0, -1)): None,
+            ((0, -1), (-1, 0)): 4,
+            ((-1, 0), (0, -1)): 4,
+            ((0, -1), (1, 0)): None,
+            ((1, 0), (0, -1)): None,
+            ((0, 1), (0, 1)): 0,
+            ((0, 1), (-1, 0)): None,
+            ((-1, 0), (0, 1)): None,
+            ((0, 1), (1, 0)): 4,
+            ((1, 0), (0, 1)): 4,
+            ((-1, 0), (-1, 0)): 0,
+            ((-1, 0), (1, 0)): None,
+            ((1, 0), (-1, 0)): None,
+            ((1, 0), (1, 0)): 0,
+        },
+    }
+
+    grid = [
+        ["9", "2", "t", "t", "9"],
+        ["2", "9", "2", "9", "t"],
+        ["T", "T", "t", "2", "T"],
+        ["t", "t", "t", "2", "9"],
+        ["9", "9", "t", "9", "t"],
+    ]
+    print(f"{dijkstra(LEFT, RIGHT, grid, weights)=}")
+    assert dijkstra(LEFT, RIGHT, grid, weights) == 40
+    assert dijkstra(RIGHT, LEFT, grid, weights) == 40
+    assert dijkstra(LEFT, UP, grid, weights) is None
 
 
 def test_weights_T():
@@ -166,4 +356,5 @@ if __name__ == "__main__":
     test_weights_T()
     test_weights_9()
     test_weights_2()
+    test_dijkstra_room_T()
     main()
