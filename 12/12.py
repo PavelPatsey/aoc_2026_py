@@ -213,7 +213,7 @@ def find_distances_recursive(grid, weights) -> dict:
 
 
 def main():
-    file = "test_input.txt"
+    file = "input.txt"
     recursive_rooms, mundane_rooms = parse_rooms(file)
     weights = {}
     for name, room in mundane_rooms.items():
