@@ -166,13 +166,13 @@ def dijkstra(
         state = heapq.heappop(queue)
         dist, node, side, start_node, start_side = state
 
+        if dist > distances.get((node, side, start_node, start_side), float("inf")):
+            continue
+
         if (node, side) in ends:
             assert_side_midpoint_node(node, side, grid)
             assert_side_midpoint_node(start_node, start_side, grid)
             return dist
-
-        if dist > distances.get((node, side, start_node, start_side), float("inf")):
-            continue
 
         r, c = node
         node_name = grid[r][c]
