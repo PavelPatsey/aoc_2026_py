@@ -184,7 +184,7 @@ def dijkstra(
         # go to the remaining sides of the node
         for new_side in (x for x in DIRS4 if x != side):
             d_dist = weights[node_name][side, new_side]
-            if d_dist:
+            if d_dist is not None:
                 new_dist = dist + d_dist
                 key = start_node, start_side, node, new_side
                 if new_dist < distances.get(key, float("inf")):
