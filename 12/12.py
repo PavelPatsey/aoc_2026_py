@@ -221,15 +221,17 @@ def main():
     weights = {}
     for name, room in mundane_rooms.items():
         weights[name] = find_weights_mundane(room)
+    print(f"mundane state: {weights['T'][LEFT, RIGHT] = }")
 
-    for i in range(9):
+    recursive_expansions = 9
+    for i in range(recursive_expansions):
         new_weights = {}
         for name, room in recursive_rooms.items():
             distances = find_distances(room, weights)
             new_weights[name] = distances
 
-        print(f'{i=} {new_weights["T"][LEFT, RIGHT] = }')
         weights = new_weights
+        print(f"recursive expansions={i}: {weights['T'][LEFT, RIGHT] = }")
 
 
 def test_dijkstra_room_T():
