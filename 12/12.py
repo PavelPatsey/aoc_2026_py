@@ -20,7 +20,6 @@ DOWN = (1, 0)
 def parse_rooms(input_file: str) -> tuple[dict, dict]:
     with open(input_file, "r") as file:
         data = file.read().strip().split("\n\n\n")
-    print(data)
 
     recursive_rooms = {}
     mundane_rooms = {}
@@ -72,7 +71,7 @@ def find_shortest_length_path_bfs(
     return None
 
 
-def find_weights(grid) -> dict:
+def find_weights_mundane(grid) -> dict:
     rows = len(grid)
     cols = len(grid[0])
 
@@ -96,7 +95,9 @@ def find_weights(grid) -> dict:
 
 
 def assert_side_midpoint_node(
-    node: tuple[int, int], side: tuple[int, int], grid
+    node: tuple[int, int],
+    side: tuple[int, int],
+    grid,
 ) -> None:
     """
     This function checks (confirms) the assumption that the cells are connected at the midpoints of their sides.
@@ -160,7 +161,8 @@ def dijkstra(
     heapq.heapify(queue)
 
     while queue:
-        dist, node, side, start_node, start_side = heapq.heappop(queue)
+        state = heapq.heappop(queue)
+        dist, node, side, start_node, start_side = state
 
         if (node, side) in ends:
             assert_side_midpoint_node(node, side, grid)
@@ -198,15 +200,34 @@ def dijkstra(
     return None
 
 
+def find_distances_recursive(grid, weights) -> dict:
+    distances = {}
+    for src_dir, dst_dir in combinations_with_replacement(DIRS4, 2):
+        if src_dir == dst_dir:
+            dist = 0
+        else:
+            dist = dijkstra(src_dir, dst_dir, grid, weights)
+        distances[src_dir, dst_dir] = dist
+        distances[dst_dir, src_dir] = dist
+    return distances
+
+
 def main():
     file = "test_input.txt"
     recursive_rooms, mundane_rooms = parse_rooms(file)
-    # weights = {}
-    # for name, room in mundane_rooms.items():
-    #     weights[name] = find_weights(room)
-    # print(f"{weights=}")
+    weights = {}
+    for name, room in mundane_rooms.items():
+        weights[name] = find_weights_mundane(room)
 
-    # print(f'{recursive_rooms["T"]=}')
+    for i in range(9):
+        print(f"{i=}")
+        new_weights = {}
+        for name, room in recursive_rooms.items():
+            distances = find_distances_recursive(room, weights)
+            new_weights[name] = distances
+
+        print(f'{new_weights["T"][LEFT, RIGHT]=}')
+        weights = new_weights
 
 
 def test_dijkstra_room_T():
@@ -308,7 +329,7 @@ def test_weights_T():
         ["#", ".", ".", ".", "#"],
         ["#", "#", ".", "#", "#"],
     ]
-    weights = find_weights(grid)
+    weights = find_weights_mundane(grid)
     assert weights[UP, UP] == 0
     assert weights[UP, RIGHT] == 4
     assert weights[UP, DOWN] == 6
@@ -328,7 +349,7 @@ def test_weights_9():
         ["#", ".", "#", "#", "#"],
         ["#", "#", ".", "#", "#"],
     ]
-    weights = find_weights(grid)
+    weights = find_weights_mundane(grid)
     assert weights[UP, UP] == 0
     assert weights[UP, RIGHT] is None
     assert weights[UP, DOWN] is None
@@ -348,7 +369,7 @@ def test_weights_2():
         ["#", "#", ".", ".", "#"],
         ["#", "#", ".", "#", "#"],
     ]
-    weights = find_weights(grid)
+    weights = find_weights_mundane(grid)
     assert weights[UP, UP] == 0
     assert weights[UP, RIGHT] is None
     assert weights[UP, DOWN] is None
