@@ -3,6 +3,8 @@ import re
 from collections import deque
 from itertools import combinations_with_replacement
 
+from utils import timer
+
 DIRS4 = (
     (0, -1),
     (0, 1),
@@ -200,7 +202,7 @@ def dijkstra(
     return None
 
 
-def find_distances_recursive(grid, weights) -> dict:
+def find_distances(grid, weights) -> dict:
     distances = {}
     for src_dir, dst_dir in combinations_with_replacement(DIRS4, 2):
         if src_dir == dst_dir:
@@ -212,6 +214,7 @@ def find_distances_recursive(grid, weights) -> dict:
     return distances
 
 
+@timer
 def main():
     file = "input.txt"
     recursive_rooms, mundane_rooms = parse_rooms(file)
@@ -220,13 +223,12 @@ def main():
         weights[name] = find_weights_mundane(room)
 
     for i in range(9):
-        print(f"{i=}")
         new_weights = {}
         for name, room in recursive_rooms.items():
-            distances = find_distances_recursive(room, weights)
+            distances = find_distances(room, weights)
             new_weights[name] = distances
 
-        print(f'{new_weights["T"][LEFT, RIGHT]=}')
+        print(f'{i=} {new_weights["T"][LEFT, RIGHT] = }')
         weights = new_weights
 
 
