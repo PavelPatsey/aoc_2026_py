@@ -148,6 +148,9 @@ def dijkstra(
     grid,
     weights,
 ) -> int | None:
+    if src_side == dst_side:
+        return 0
+
     starts = side_to_edge(src_side, grid)
     ends = side_to_edge(dst_side, grid)
 
@@ -205,10 +208,7 @@ def dijkstra(
 def find_distances(grid, weights) -> dict:
     distances = {}
     for src_dir, dst_dir in combinations_with_replacement(DIRS4, 2):
-        if src_dir == dst_dir:
-            dist = 0
-        else:
-            dist = dijkstra(src_dir, dst_dir, grid, weights)
+        dist = dijkstra(src_dir, dst_dir, grid, weights)
         distances[src_dir, dst_dir] = dist
         distances[dst_dir, src_dir] = dist
     return distances
