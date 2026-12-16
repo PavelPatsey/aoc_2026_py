@@ -81,7 +81,7 @@ def get_answer(descriptions: dict[str, str], start: str) -> Location:
             visited.append(from_1)
             visited.append(from_2)
         else:
-            raise AssertionError(f"Invalid instruction: {desc}")
+            raise ValueError(f"Invalid instruction: {desc}")
 
     locations = {}
     for name in reversed(visited):
