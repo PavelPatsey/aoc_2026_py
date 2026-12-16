@@ -119,7 +119,7 @@ def get_answer(descriptions: dict[str, str], start: str) -> Location:
             y = (from_1_loc.y + from_2_loc.y) // 2
             locations[name] = Location(name, x, y)
         else:
-            raise AssertionError(f"Invalid instruction: {desc}")
+            raise ValueError(f"Invalid instruction: {desc}")
 
     start_loc = locations[start]
     return start_loc
