@@ -100,44 +100,60 @@ def get_answer(descriptions: dict[str, str], start: str) -> Location:
     return start_loc
 
 
-def make_equations(
-    data: list[str],
-) -> dict:
-    instructions = {}
-    for desc in data:
-        if "is at" in desc:
-            m = RE_AT.match(desc)
+def parse_equations(lines: list[str]) -> dict[str, list[tuple[dict, int]]]:
+    """
+    A - 2B = 15
+    1*A + -2*B = 15
+    {"A":1, "B":-2}, 15
+    ^                ^
+    coefficients     constant
+    """
+    equations = {
+        "x": [],
+        "y": [],
+    }
+    for line in lines:
+        if "is at" in line:
+            m = RE_AT.match(line)
             assert m is not None
             target = m.group("target")
             x = int(m.group("x"))
             y = int(m.group("y"))
-            instr = InstructionAt(target, x, y)
-            instructions[target] = instr
-        elif "from" in desc:
-            m = RE_FROM.match(desc)
+            x_equation = {target: 1}, x
+            y_equation = {target: 1}, y
+            equations["x"].append(x_equation)
+            equations["y"].append(y_equation)
+        elif "from" in line:
+            m = RE_FROM.match(line)
             assert m is not None
             target = m.group("target")
             from_name = m.group("from")
             dx = int(m.group("dx"))
             dy = int(m.group("dy"))
-            instr = InstructionFrom(target, from_name, dx, dy)
-            instructions[target] = instr
-        elif "is between" in desc:
-            m = RE_BETWEEN.match(desc)
+            x_equation = {target: 1, from_name: -1}, dx
+            y_equation = {target: 1, from_name: -1}, dy
+            equations["x"].append(x_equation)
+            equations["y"].append(y_equation)
+        elif "is between" in line:
+            m = RE_BETWEEN.match(line)
             assert m is not None
             target = m.group("target")
             from1 = m.group("from1")
             from2 = m.group("from2")
-            instr = InstructionBetween(target, from1, from2)
-            instructions[target] = instr
+            x_equation = {target: 2, from1: -1, from2: -1}, 0
+            y_equation = {target: 2, from1: -1, from2: -1}, 0
+            equations["x"].append(x_equation)
+            equations["y"].append(y_equation)
         else:
-            raise AssertionError(f"Invalid instruction: {desc}")
+            raise ValueError(f"Invalid line: {line}")
 
-    return instructions
+    return equations
 
 
-def get_answer_2(descriptions: dict[str, str]):
-    pass
+def get_answer_2(data: list[str]):
+    equations = parse_equations(data)
+    for eq in equations["x"]:
+        print(f"{eq=}")
 
 
 def main():
@@ -147,7 +163,9 @@ def main():
 
     start = "SHOVEL"
     start_location = get_answer(descriptions, start)
-    print(f"{start_location.x},{start_location.y}")
+    print(f"{start}={start_location.x},{start_location.y}")
+
+    get_answer_2(data)
 
 
 if __name__ == "__main__":
