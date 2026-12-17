@@ -1,6 +1,8 @@
 import re
 from collections import deque
+from copy import deepcopy
 from dataclasses import dataclass
+from fractions import Fraction
 
 RE_AT = re.compile(r"^(?P<target>[A-Z]+) is at (?P<x>\d+),(?P<y>\d+)$")
 RE_FROM = re.compile(
@@ -100,7 +102,9 @@ def get_answer(descriptions: dict[str, str], start: str) -> Location:
     return start_loc
 
 
-def parse_equations(lines: list[str]) -> dict[str, list[tuple[dict, int]]]:
+def parse_equations(
+    lines: list[str],
+) -> tuple[list[tuple[dict, int]], list[tuple[dict, int]]]:
     """
     A - 2B = 15
     1*A + -2*B = 15
@@ -108,10 +112,8 @@ def parse_equations(lines: list[str]) -> dict[str, list[tuple[dict, int]]]:
     ^                ^
     coefficients     constant
     """
-    equations = {
-        "x": [],
-        "y": [],
-    }
+    x_equations = []
+    y_equations = []
     for line in lines:
         if "is at" in line:
             m = RE_AT.match(line)
@@ -119,10 +121,10 @@ def parse_equations(lines: list[str]) -> dict[str, list[tuple[dict, int]]]:
             target = m.group("target")
             x = int(m.group("x"))
             y = int(m.group("y"))
-            x_equation = {target: 1}, x
-            y_equation = {target: 1}, y
-            equations["x"].append(x_equation)
-            equations["y"].append(y_equation)
+            x_eq = {target: 1}, x
+            y_eq = {target: 1}, y
+            x_equations.append(x_eq)
+            y_equations.append(y_eq)
         elif "from" in line:
             m = RE_FROM.match(line)
             assert m is not None
@@ -130,30 +132,65 @@ def parse_equations(lines: list[str]) -> dict[str, list[tuple[dict, int]]]:
             from_name = m.group("from")
             dx = int(m.group("dx"))
             dy = int(m.group("dy"))
-            x_equation = {target: 1, from_name: -1}, dx
-            y_equation = {target: 1, from_name: -1}, dy
-            equations["x"].append(x_equation)
-            equations["y"].append(y_equation)
+            x_eq = {target: 1, from_name: -1}, dx
+            y_eq = {target: 1, from_name: -1}, dy
+            x_equations.append(x_eq)
+            y_equations.append(y_eq)
         elif "is between" in line:
             m = RE_BETWEEN.match(line)
             assert m is not None
             target = m.group("target")
             from1 = m.group("from1")
             from2 = m.group("from2")
-            x_equation = {target: 2, from1: -1, from2: -1}, 0
-            y_equation = {target: 2, from1: -1, from2: -1}, 0
-            equations["x"].append(x_equation)
-            equations["y"].append(y_equation)
+            x_eq = {target: 2, from1: -1, from2: -1}, 0
+            y_eq = {target: 2, from1: -1, from2: -1}, 0
+            x_equations.append(x_eq)
+            y_equations.append(y_eq)
         else:
             raise ValueError(f"Invalid line: {line}")
 
-    return equations
+    return x_equations, y_equations
 
 
-def get_answer_2(data: list[str]):
-    equations = parse_equations(data)
-    for eq in equations["x"]:
-        print(f"{eq=}")
+def solve_equations(input_equations: list[tuple[dict, int]], target: str):
+    equations = deepcopy(input_equations)
+
+    while equations:
+        coefficients_0, constant_0 = equations.pop()
+
+        if len(coefficients_0) == 1 and target in coefficients_0:
+            return int(constant_0 / coefficients_0[target])
+
+        sub_key = next(k for k in coefficients_0 if k != target)
+        sub_coeff = coefficients_0.pop(sub_key)
+        sub_const = constant_0 / sub_coeff
+        sub_coefficients = {k: v / sub_coeff for k, v in coefficients_0.items()}
+
+        new_equations = []
+        for coefficients, constant in equations:
+            cur_sub_coeff = coefficients.pop(sub_key, None)
+            if cur_sub_coeff:
+                constant = constant - cur_sub_coeff * sub_const
+                for k, v in sub_coefficients.items():
+                    updated = coefficients.get(k, 0) - cur_sub_coeff * v
+                    if updated == 0:
+                        coefficients.pop(k, None)
+                    else:
+                        coefficients[k] = updated
+
+            if coefficients:
+                new_equations.append((coefficients, constant))
+
+        equations = new_equations
+
+    raise ValueError(f"Target {target!r} not found")
+
+
+def get_answer_2(data: list[str], target: str) -> tuple[int, int]:
+    x_equations, y_equations = parse_equations(data)
+    x = solve_equations(x_equations, target)
+    y = solve_equations(y_equations, target)
+    return x, y
 
 
 def main():
@@ -165,7 +202,11 @@ def main():
     start_location = get_answer(descriptions, start)
     print(f"{start}={start_location.x},{start_location.y}")
 
-    get_answer_2(data)
+    x, y = get_answer_2(data, start)
+    print(f"{start}={x},{y}")
+    target = "X"
+    x, y = get_answer_2(data, target)
+    print(f"{target}={x},{y}")
 
 
 if __name__ == "__main__":
