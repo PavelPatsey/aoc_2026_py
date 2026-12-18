@@ -159,7 +159,9 @@ def parse_equations(
 def solve_equations(input_equations: list[tuple[dict, int]], target: str):
     equations = []
     for coefficients, constant in input_equations:
-        equations.append(({k: Fraction(v) for k, v in coefficients.items()}, constant))
+        equations.append(
+            ({k: Fraction(v) for k, v in coefficients.items()}, Fraction(constant))
+        )
 
     while equations:
         coefficients_0, constant_0 = equations.pop()
