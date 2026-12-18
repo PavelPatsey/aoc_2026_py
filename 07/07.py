@@ -1,8 +1,9 @@
 import re
 from collections import deque
-from copy import deepcopy
 from dataclasses import dataclass
 from fractions import Fraction
+
+from utils import timer
 
 RE_AT = re.compile(r"^(?P<target>[A-Z]+) is at (?P<x>\d+),(?P<y>\d+)$")
 RE_FROM = re.compile(
@@ -26,6 +27,7 @@ def get_data(input_file: str) -> list[str]:
     return data
 
 
+@timer
 def get_answer(descriptions: dict[str, str], start: str) -> Location:
     visited = [start]
     queue = deque([start])
@@ -153,12 +155,15 @@ def parse_equations(
 
 
 def solve_equations(input_equations: list[tuple[dict, int]], target: str):
-    equations = deepcopy(input_equations)
+    equations = []
+    for coefficients, constant in input_equations:
+        equations.append(({k: Fraction(v) for k, v in coefficients.items()}, constant))
 
     while equations:
         coefficients_0, constant_0 = equations.pop()
 
         if len(coefficients_0) == 1 and target in coefficients_0:
+            res = constant_0 / coefficients_0[target]
             return int(constant_0 / coefficients_0[target])
 
         sub_key = next(k for k in coefficients_0 if k != target)
@@ -186,6 +191,7 @@ def solve_equations(input_equations: list[tuple[dict, int]], target: str):
     raise ValueError(f"Target {target!r} not found")
 
 
+@timer
 def get_answer_2(data: list[str], target: str) -> tuple[int, int]:
     x_equations, y_equations = parse_equations(data)
     x = solve_equations(x_equations, target)
