@@ -202,16 +202,13 @@ def get_answer_2(data: list[str], target: str) -> tuple[int, int]:
 
 def solve_equations_z3(equations: list[tuple[dict, int]], target: str) -> int:
     z3_vars = {}
-    for coefficients, _ in equations:
+    solver = Solver()
+    for coefficients, constant in equations:
         for name in coefficients:
             if name not in z3_vars:
                 z3_vars[name] = Real(name)
 
-    solver = Solver()
-    for coefficients, constant in equations:
-        left = Sum(z3_vars[k] * v for k, v in coefficients.items())
-        constraint = left == constant
-        solver.add(constraint)
+        solver.add(Sum(z3_vars[k] * v for k, v in coefficients.items()) == constant)
 
     if solver.check() == sat:
         m = solver.model()
