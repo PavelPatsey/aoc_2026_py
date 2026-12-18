@@ -3,6 +3,8 @@ from collections import deque
 from dataclasses import dataclass
 from fractions import Fraction
 
+from z3 import Real, Solver, Sum, sat
+
 from utils import timer
 
 RE_AT = re.compile(r"^(?P<target>[A-Z]+) is at (?P<x>\d+),(?P<y>\d+)$")
@@ -163,7 +165,6 @@ def solve_equations(input_equations: list[tuple[dict, int]], target: str):
         coefficients_0, constant_0 = equations.pop()
 
         if len(coefficients_0) == 1 and target in coefficients_0:
-            res = constant_0 / coefficients_0[target]
             return int(constant_0 / coefficients_0[target])
 
         sub_key = next(k for k in coefficients_0 if k != target)
@@ -199,6 +200,33 @@ def get_answer_2(data: list[str], target: str) -> tuple[int, int]:
     return x, y
 
 
+def solve_equations_z3(equations: list[tuple[dict, int]], target: str) -> int:
+    z3_vars = {}
+    for coefficients, _ in equations:
+        for name in coefficients:
+            if name not in z3_vars:
+                z3_vars[name] = Real(name)
+
+    solver = Solver()
+    for coefficients, constant in equations:
+        left = Sum(z3_vars[k] * v for k, v in coefficients.items())
+        constraint = left == constant
+        solver.add(constraint)
+
+    if solver.check() == sat:
+        m = solver.model()
+        return int(m[z3_vars[target]].as_fraction())
+    raise ValueError("There are no solutions")
+
+
+@timer
+def get_answer_2_z3(data: list[str], target: str) -> tuple[int, int]:
+    x_equations, y_equations = parse_equations(data)
+    x = solve_equations_z3(x_equations, target)
+    y = solve_equations_z3(y_equations, target)
+    return x, y
+
+
 def main():
     file = "input.txt"
     data = get_data(file)
@@ -212,6 +240,9 @@ def main():
     print(f"{start}={x},{y}")
     target = "X"
     x, y = get_answer_2(data, target)
+    print(f"{target}={x},{y}")
+
+    x, y = get_answer_2_z3(data, target)
     print(f"{target}={x},{y}")
 
 
